@@ -586,8 +586,38 @@ footer .dedic b{color:var(--text);font-weight:600}
   .foty-grid.res .foty-art{height:176px}
   .foty-names{font-size:18px}
   .brand .brand-mark{display:none}
+  .rbanner .wrap{padding:0 20px}
+  .rbanner .hero-copy{padding:44px 0 40px;max-width:100%}
+  .rbanner h1,.rbanner h1.long{font-size:clamp(38px,11vw,60px);overflow-wrap:anywhere;max-width:100%}
+  .rb-rec{max-width:100%}
+  .rb-rec div{padding:8px 10px}
+  .rb-rec b{font-size:22px}
+  .rb-rec span{font-size:9px;letter-spacing:.08em}
+  .rb-quote,.rb-quote.one{white-space:normal;max-width:100%;font-size:22px;padding:14px 18px 12px 22px}
+  .rbanner.flip .wrap{grid-template-columns:minmax(0,1fr)}
+  .rbanner.flip .hero-copy{order:0;text-align:left}
+  .rbanner.flip .eyebrow,.rbanner.flip .rb-flag{flex-direction:row}
+  .rbanner.flip h1,.rbanner.flip .rb-rec,.rbanner.flip .rb-bar,.rbanner.flip .rb-quote{margin-left:0}
+  .rb-rec{width:max-content}
+  .rbanner.flip .rb-quote{border-right:0;border-left:4px solid var(--red);padding:14px 18px 12px 22px;background:linear-gradient(90deg,rgba(227,18,43,.22),rgba(227,18,43,.04) 70%,transparent)}
+  .rbanner.flip .rb-quote::before{right:auto;left:14px}
+  .rbanner.flip .rb-num{right:auto;left:20px}
+  .rb-num{font-size:160px}
+  .hero-img[data-zoom] img,.rbanner.flip .hero-img[data-zoom] img{height:112%!important;bottom:-10%!important;right:-10px!important;left:auto!important}
+  .rbanner.flip .hero-img[data-zoom] img{right:auto!important;left:-10px!important}
   .hc-dots{bottom:12px}
   .hc-dots button{width:22px}
+}/* ═══ Boxeadores below 980px: photo on top, info below (never overlapping) ═══ */
+@media (max-width:980px){
+  .rbanner .wrap,.rbanner.flip .wrap{display:flex!important;flex-direction:column;min-height:0!important;padding:0 20px}
+  .rbanner .hero-img,.rbanner.flip .hero-img{position:relative!important;order:-1;width:100%!important;height:340px!important;opacity:1!important;right:auto!important;left:auto!important;inset:auto!important;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+  .rbanner .hero-img img,.rbanner.flip .hero-img img,.rbanner .hero-img[data-zoom] img,.rbanner.flip .hero-img[data-zoom] img{position:absolute!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;height:100%!important;width:auto!important;max-width:none!important;transform:translateX(-50%)!important;-webkit-mask-image:none;mask-image:none}
+  .rbanner .hero-img[data-zoom] img,.rbanner.flip .hero-img[data-zoom] img{height:125%!important;bottom:-18%!important}
+  .rbanner .hero-img:not(.cut) img{height:300px!important;width:300px!important;bottom:20px!important;object-fit:cover}
+  .rbanner .hero-img .hero-ini{left:50%;right:auto;transform:translateX(-50%)}
+  .rbanner .hero-copy,.rbanner.flip .hero-copy{padding:6px 0 36px!important;order:0;text-align:left;width:100%;align-self:stretch;margin:0!important}
+  .rbanner .rb-num{top:180px;font-size:150px}
+  .rbanner .rb-stamp{font-size:36px}
 }</style>
 </head>
 <body>
