@@ -27,8 +27,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;gap:32px;height:64px;max-width:none;padding:0 28px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.brand-mark{width:34px;height:34px;background:var(--red);display:grid;place-items:center;font-size:15px;letter-spacing:0;transform:skewX(-8deg)}
-.brand-mark span{transform:skewX(8deg)}
+.brand-mark{width:34px;height:34px;background:var(--red);color:#fff;text-transform:none;display:grid;place-items:center;font-size:19px;letter-spacing:0;transform:skewX(-8deg)}
+.brand .brand-mark{width:auto;padding:0 9px;line-height:1;text-align:center;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.brand .brand-mark small{color:#fff;opacity:.85;font-size:9px;font-style:italic;letter-spacing:.14em;text-transform:lowercase;margin-top:1px}
+.brand-mark{position:relative;overflow:hidden;perspective:200px;background:#2a9d0c!important}
+.brand-mark span{transform:skewX(8deg);backface-visibility:hidden}
+.brand-mark .bm1{animation:bmA 6s ease-in-out infinite}
+.brand-mark .bm2{position:absolute;inset:0;display:grid;place-items:center;text-transform:none;font-size:20px;letter-spacing:.08em;animation:bmB 6s ease-in-out infinite}
+@keyframes bmA{0%,42%{transform:skewX(8deg) translateY(0) rotateX(0);opacity:1}50%,92%{transform:skewX(8deg) translateY(-100%) rotateX(90deg);opacity:0}93%{transform:skewX(8deg) translateY(100%) rotateX(-90deg);opacity:0}100%{transform:skewX(8deg) translateY(0) rotateX(0);opacity:1}}
+@keyframes bmB{0%,42%{transform:skewX(8deg) translateY(100%) rotateX(-90deg);opacity:0}50%,92%{transform:skewX(8deg) translateY(0) rotateX(0);opacity:1}100%{transform:skewX(8deg) translateY(-100%) rotateX(90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.brand-mark .bm1,.brand-mark .bm2{animation:none}.brand-mark .bm2{display:none}}
 .brand small{display:block;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.18em;color:var(--muted);margin-top:-3px}
 .tsel{position:relative}
 button.brand{text-align:left;padding:6px 10px 6px 6px;margin-left:-6px;border-radius:3px;transition:background .15s}
@@ -128,7 +136,55 @@ button.brand[aria-expanded="true"] .caret{transform:rotate(180deg)}
 .hero .wrap.poster{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;min-height:560px;gap:0}
 .pf{position:relative;height:560px;display:flex;flex-direction:column;justify-content:flex-end}
 .pf-img{position:absolute;inset:0}
-@media (min-width:981px){.hero .slide:first-child .wrap{min-height:560px}.hero .slide:first-child .hero-img{height:560px}}
+@media (min-width:981px){.hero .slide .wrap{min-height:560px}.hero .slide .hero-img{height:560px}}
+body[data-view="roster"] main{display:none}
+body[data-view="roster"] .hero{background:none;border-bottom:0}
+.rbanner{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(900px 420px at 78% 40%,rgba(227,18,43,.28),transparent 65%),linear-gradient(180deg,#121215 0%,var(--bg) 100%)}
+.rbanner .hero-copy{align-self:center;position:relative;z-index:1;opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.rbanner.in .hero-copy{opacity:1;transform:none}
+.rbanner .hero-img img{transition:transform 1s ease,opacity 1s ease;opacity:0;transform:translateX(40px)}
+.rbanner.in .hero-img img{opacity:1;transform:none}
+.rb-num{position:absolute;left:40px;top:50%;transform:translateY(-50%);font-family:var(--cond);font-weight:800;font-size:clamp(220px,30vw,420px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.07);pointer-events:none;user-select:none}
+.rb-flag{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rb-flag img{width:48px;height:32px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 16px rgba(0,0,0,.5)}
+.rbanner.flip .rb-flag{flex-direction:row-reverse}
+.rb-rec{display:flex;width:max-content;margin-top:22px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+.rb-rec div{padding:10px 18px;border-right:1px solid var(--line);text-align:center}
+.rb-rec div:last-child{border-right:0}
+.rb-rec b{display:block;font-family:var(--cond);font-size:28px;font-weight:700;line-height:1}
+.rb-rec div:first-child b{color:var(--gold)}
+.rb-rec span{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rbanner.flip .rb-rec{margin-left:auto}
+.rbanner.dq .hero-img img{filter:grayscale(1) contrast(1.05) drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.rbanner.dq,.rbanner.dq.flip{background:radial-gradient(900px 420px at 22% 40%,rgba(255,255,255,.07),transparent 65%),linear-gradient(180deg,#121215 0%,var(--bg) 100%)}
+.rb-stamp{position:absolute;z-index:2;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-14deg);padding:8px 22px;border:5px solid var(--red);color:var(--red);font-family:var(--cond);font-weight:800;font-size:54px;letter-spacing:.08em;text-transform:uppercase;line-height:1;background:rgba(10,10,12,.35);box-shadow:inset 0 0 0 2px rgba(227,18,43,.4);opacity:.92;pointer-events:none}
+.rb-dq{display:inline-flex;flex-direction:column;gap:2px;margin-top:26px;padding:12px 18px;border:1px solid rgba(227,18,43,.55);background:rgba(227,18,43,.12)}
+.rb-dq b{font-family:var(--cond);font-weight:800;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--red2)}
+.rb-dq span{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hero-copy:has(.rb-dq) .rb-bar{display:none}
+.rb-quote{position:relative;display:block;width:max-content;max-width:min(100%,24ch);margin:30px 0 0;padding:20px 28px 18px 30px;border-left:4px solid var(--red);background:linear-gradient(90deg,rgba(227,18,43,.22),rgba(227,18,43,.04) 70%,transparent);font-family:var(--cond);font-weight:800;font-style:italic;font-size:clamp(28px,3.2vw,44px);line-height:.98;letter-spacing:.005em;text-transform:uppercase;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.rb-quote::before{content:"“";position:absolute;left:14px;top:-38px;font-family:Georgia,serif;font-style:normal;font-size:120px;line-height:1;color:var(--red);opacity:.9;text-shadow:0 6px 24px rgba(227,18,43,.45)}
+.rb-quote cite{display:block;margin-top:12px;font-family:var(--cond);font-style:normal;font-weight:700;font-size:13px;letter-spacing:.24em;color:var(--gold);text-shadow:none}
+.rb-quote cite::before{content:"— "}
+.rbanner.flip .rb-quote{margin-left:auto;border-left:0;border-right:4px solid var(--red);padding:20px 30px 18px 28px;background:linear-gradient(270deg,rgba(227,18,43,.22),rgba(227,18,43,.04) 70%,transparent)}
+.rbanner.flip .rb-quote::before{left:auto;right:14px}
+.hero-copy:has(.rb-quote) .rb-bar{display:none}
+.hero-copy:has(.rb-quote) .rb-quote{margin-top:44px}
+.rb-bar{width:72px;height:4px;background:var(--red);margin-top:22px}
+.rbanner.flip{background:radial-gradient(900px 420px at 22% 40%,rgba(227,18,43,.28),transparent 65%),linear-gradient(180deg,#121215 0%,var(--bg) 100%)}
+.rbanner.flip .wrap{grid-template-columns:.9fr 1.1fr}
+.rbanner.flip .hero-copy{order:2;text-align:right}
+.rbanner.flip .eyebrow{flex-direction:row-reverse}
+.rbanner.flip .rb-bar,.rbanner.flip h1{margin-left:auto}
+.rbanner.flip .rb-num{left:auto;right:40px}
+.rbanner.flip .hero-img img{right:auto;left:-20px;transform:translateX(-40px)}
+.rbanner.flip.in .hero-img img{transform:none}
+.rbanner.champ{background:radial-gradient(900px 420px at 78% 40%,rgba(216,178,90,.25),transparent 65%),linear-gradient(180deg,#121215 0%,var(--bg) 100%)}
+.rbanner.champ.flip{background:radial-gradient(900px 420px at 22% 40%,rgba(216,178,90,.25),transparent 65%),linear-gradient(180deg,#121215 0%,var(--bg) 100%)}
+.rbanner.champ .rb-bar{background:var(--gold)}
+@media (max-width:980px){.rbanner.flip .hero-img{right:auto;left:0}.rbanner.flip .hero-copy{order:0}}
+@media (min-width:981px){.rbanner .wrap{min-height:560px}.rbanner .hero-img{height:560px}}
+.hero-img.commentator img{right:0;height:125%;bottom:-107px}
 .pf-img img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:104%;width:auto;max-width:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent 100%);mask-image:linear-gradient(180deg,#000 75%,transparent 100%)}
 .pf-img:not(.cut) img{height:300px;width:300px;bottom:20px;border:1px solid var(--line);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.6);-webkit-mask-image:none;mask-image:none;filter:none}
 .pf-img img + .hero-ini{display:none}
@@ -468,7 +524,7 @@ footer .dedic b{color:var(--text);font-weight:600}
   <div class="wrap">
     <div class="tsel">
       <button class="brand" id="tbtn" aria-haspopup="true" aria-expanded="false">
-        <div class="brand-mark"><span>FNF</span></div>
+        <div class="brand-mark"><span class="bm1">TiempodeVideojuegos</span><span class="bm2">presenta</span></div>
         <div>Friday Night Fight<small id="tname">UNDISPUTED</small></div>
         <svg class="caret" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l4 4 4-4"/></svg>
       </button>
@@ -808,10 +864,10 @@ const FIGHTERS = {
 /* Ring nicknames, shown big on the champion banner (full name goes underneath).
    Fighters without a well-known nickname keep their sheet name. */
 const NICKNAMES = {
-  'Hall': 'The Beast', 'Joyce': 'The Juggernaut', 'Usyk': 'The Cat', 'Ruiz': 'The Destroyer',
-  'Helenius': 'The Nordic Nightmare', 'Martin': 'Prince Charles', 'Fury': 'The Gypsy King', 'Zhang': 'Big Bang',
+  'Malone': 'The Fisstech King', 'Hall': 'The Beast', 'Joyce': 'The Juggernaut', 'Usyk': 'The Cat', 'Ruiz': 'El Gordo Putero',
+  'Helenius': 'The Nordic Nightmare', 'Martin': 'Prince Charles', 'Fury': 'The Gypsy King', 'Zhang': 'Chino Pulenta',
   'Wilder': 'The Bronze Bomber', 'Vladimir': 'Dr. Steelhammer', 'Tarver': 'Magic Man', 'Vitali': 'Dr. Ironfist',
-  'Butterbean': 'King of the 4 Rounders', 'Briggs': 'The Cannon', 'Bowe': 'Big Daddy', 'Morrison': 'The Duke',
+  'Butterbean': 'El Gordo', 'Briggs': 'The Cannon', 'Bowe': 'Big Daddy', 'Morrison': 'The Duke',
   'Douglas': 'Buster', 'Holmes': 'The Easton Assassin', 'Frazier': "Smokin' Joe", 'Ali': 'El más lindo',
   'Patterson': 'El Pata', 'Marciano': 'El Rocco', 'Louis': 'The Brown Bomber',
   'Dempsey': 'The Manassa Mauler', 'Johnson': 'Postrecito', 'Arreola': 'The Nightmare',
@@ -1031,8 +1087,20 @@ function renderHero() {
       <div class="pv"><div class="eyebrow">Próxima pelea${next.status ? ' · ' + esc(next.status) : ''}</div><div class="pv-vs">VS</div><div class="eyebrow">${esc(M.t.name)}</div></div>
       ${side(next.b, 'pb')}
     </div></div>
+    <div class="slide"><div class="wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">En el comentario</div>
+        <h1 class="long" style="max-width:none">Emilio<br>González Moreira</h1>
+        <div class="fullname">TiempodeVideojuegos</div>
+        <div class="hero-actions" style="margin-top:30px">
+          <a class="btn btn-red" target="_blank" rel="noopener" href="https://kick.com/tiempodevideojuegosok">${PLAY} Ver en vivo en Kick</a>
+          <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://ceneka.net/mp/d/tiempodevideojuegos">Comprá tu entrada</a>
+        </div>
+      </div>
+      <div class="hero-img cut commentator"><img src="img/brand/emilio.webp" alt="Emilio González Moreira"></div>
+    </div></div>
     <button class="hc-arrow prev" aria-label="Anterior">‹</button><button class="hc-arrow next" aria-label="Siguiente">›</button>
-    <div class="hc-dots"><button class="on" aria-label="Campeón"></button><button aria-label="Próxima pelea"></button></div>`;
+    <div class="hc-dots"><button class="on" aria-label="Campeón"></button><button aria-label="Próxima pelea"></button><button aria-label="Comentario"></button></div>`;
   const slides = [...$('#hero').querySelectorAll('.slide')], dots = [...$('#hero').querySelectorAll('.hc-dots button')];
   let cur = 0;
   const go = i => { cur = (i + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('on', k === cur)); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); };
@@ -1186,6 +1254,7 @@ const PODIUM = {
   sega: ['Marciano', 'Patterson', 'Tyson'],
   ps1:  ['Shavers', 'Ali', 'Louis'],
 };
+TOURNAMENTS.push({ id: 'ps5-boxeadores', name: 'PS5 Boxeadores', sub: 'Los peleadores', game: 'ps5', type: 'roster', from: 'ps5-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
 TOURNAMENTS.push({ id: 'puntos', name: 'Tabla de puntos', sub: 'Todas las consolas', game: 'general', type: 'points', closed: true });
 /* Menu groups: one line per console/game, Ida/Vuelta in a flyout on hover */
@@ -1214,11 +1283,18 @@ function renderMenu() {
     </div>`;
   }).join('');
 }
-const STAGE_ORDER = { Ida: 0, Vuelta: 1, Final: 2, Copa: 3 };
+const STAGE_ORDER = { Boxeadores: -1, Ida: 0, Vuelta: 1, Final: 2, Copa: 3 };
 const stageOf = t => t.name.split(' ').pop();   // "PS3 Ida" -> "Ida"
 function tournamentItems(list) {
   list = [...list].sort((a, b) => (STAGE_ORDER[stageOf(a)] ?? 9) - (STAGE_ORDER[stageOf(b)] ?? 9));
   return list.map(t => {
+    if (t.type === 'roster') {
+      const m = modelOf(t.from), n = m ? m.roster.length : 0;
+      return `<button class="titem ${M && M.t.id === t.id ? 'on' : ''}" data-t="${t.id}">
+        ${m && m.roster[0] ? photo(m.roster[0], 'mini', t.game) : '<div class="mini"></div>'}
+        <div><b>Boxeadores</b><span>${n} peleadores</span></div>
+      </button>`;
+    }
     if (t.type === 'points') {
       const rows = pointsRows();
       return `<button class="titem ${M && M.t.id === t.id ? 'on' : ''}" data-t="${t.id}">
@@ -1671,6 +1747,69 @@ function startPoints(t) {
   render.footer();
 }
 
+/* Country each fighter represents (ISO code for flagcdn.com) */
+const COUNTRY_NAMES = { us: 'Estados Unidos', gb: 'Reino Unido', ua: 'Ucrania', mx: 'México', cn: 'China', fi: 'Finlandia', se: 'Suecia', nz: 'Nueva Zelanda', ca: 'Canadá', bg: 'Bulgaria', jm: 'Jamaica', za: 'Sudáfrica', uy: 'Uruguay' };
+const COUNTRY = {
+  Malone: 'gb', Hall: 'gb', Adeleye: 'gb', Wallin: 'se', Joyce: 'gb', Usyk: 'ua', Ruiz: 'mx', Helenius: 'fi', Martin: 'us', Fury: 'gb',
+  Zhang: 'cn', Wilder: 'us', Vladimir: 'ua', Tarver: 'us', 'Roy Jones': 'us', Vitali: 'ua', Butterbean: 'us', Briggs: 'us', Bowe: 'us',
+  Morrison: 'us', Douglas: 'us', Bruno: 'gb', Holmes: 'us', Frazier: 'us', Ali: 'us', Patterson: 'uy', Marciano: 'us', Louis: 'us',
+  Dempsey: 'us', Johnson: 'us', Lewis: 'gb', Holyfield: 'us', Tyson: 'us', Foreman: 'us', Liston: 'us', Toney: 'us', Brock: 'us',
+  Shavers: 'us', Moore: 'us', Tua: 'nz', Haye: 'gb', Chambers: 'us', Arreola: 'us',
+};
+/* Signature phrases shown on the fighter's banner */
+const QUOTES = {
+  Marciano: 'I am going to embarrass you',
+  Ali: 'You know my name??',
+  Douglas: 'Yo peleo por ti madre',
+  Morrison: 'Me tocás y te demando',
+  Malone: 'Mi único delito fue tener talento',
+  Ruiz: '¡Y no te doy otra nomás porque…!',
+  Zhang: '¡No, padle, noooo! …¿Eles tu padle?',
+};
+/* Real professional boxing record: [wins, losses, draws, KO wins] (null KO = unknown) */
+const PRO_RECORD = {
+  Johnson: [54, 11, 8, 35], Dempsey: [54, 6, 9, 44], Louis: [66, 3, 0, 52], Marciano: [49, 0, 0, 43],
+  Patterson: [55, 8, 1, 40], Ali: [56, 5, 0, 37], Frazier: [32, 4, 1, 27], Holmes: [69, 6, 0, 44],
+  Bruno: [40, 5, 0, 38], Douglas: [38, 6, 1, 25], Morrison: [48, 3, 1, 42], Bowe: [43, 1, 0, 33],
+  Briggs: [60, 6, 1, 53], Butterbean: [77, 10, 4, 58], Vitali: [45, 2, 0, 41], 'Roy Jones': [66, 9, 0, 47],
+  Tarver: [31, 6, 1, 22], Vladimir: [64, 5, 0, 53],
+  Wilder: [45, 5, 1, 43], Fury: [36, 3, 1, 25], Ruiz: [35, 3, 1, null],
+  Usyk: [25, 0, 0, 16], Zhang: [27, 3, 1, 22], Helenius: [32, 5, 0, null], Adeleye: [15, 2, 0, null],
+  Joyce: [16, 4, 0, 15], Wallin: [28, 4, 0, null], Martin: [30, 6, 1, null],
+};
+const proRecord = n => {
+  const r = PRO_RECORD[n]; if (!r) return '';
+  return `<div class="rb-rec"><div><b>${r[0]}</b><span>Victorias</span></div><div><b>${r[1]}</b><span>Derrotas</span></div><div><b>${r[2]}</b><span>Empates</span></div>${r[3] != null ? `<div><b>${r[3]}</b><span>KO</span></div>` : ''}</div>`;
+};
+/* Fighters removed from the tournament: banner shows in grayscale with a stamp */
+const DQ_NOTE = { Malone: 'Doping positivo' };
+const flag = n => COUNTRY[n] ? `<div class="rb-flag"><img src="https://flagcdn.com/w80/${COUNTRY[n]}.png" alt=""><span>${esc(COUNTRY_NAMES[COUNTRY[n]] || '')}</span></div>` : '';
+
+function startRoster(t) {
+  clearInterval(HERO_TIMER);
+  CUR_GAME = t.game; document.body.dataset.game = t.game; document.body.dataset.view = 'roster';
+  M = { t, updated: null };
+  const m = modelOf(t.from), roster = m ? [...m.roster].reverse() : [], c = CONSOLES[t.game] || {};
+  $('#hero').classList.remove('hero-johnson');
+  $('#hero').innerHTML = roster.map((n, i) => `
+    <section class="rbanner${i % 2 ? ' flip' : ''}${m && n === m.champ ? ' champ' : ''}${DQ_NOTE[n] ? ' dq' : ''}"><div class="rb-num">${String(i + 1).padStart(2, '0')}</div><div class="wrap">
+      <div class="hero-copy">
+        ${flag(n)}
+        <div class="eyebrow">${m && n === m.champ ? 'Campeón Interino · ' : ''}${esc(c.game || '')}</div>
+        <h1 class="${fullName(n).length > 12 ? 'long' : ''}">${esc(fullName(n))}</h1>
+        ${NICKNAMES[n] ? `<div class="fullname">“${esc(NICKNAMES[n])}”</div>` : ''}
+        ${proRecord(n)}
+        <div class="rb-bar"></div>
+        ${QUOTES[n] ? `<blockquote class="rb-quote">${esc(QUOTES[n])}</blockquote>` : ''}
+      </div>
+      <div class="hero-img${isCutout(n, t.game) ? ' cut' : ''}">${DQ_NOTE[n] ? '<div class="rb-stamp">Descalificado</div>' : ''}${photoUrl(n) ? `<img loading="lazy" src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
+    </div></section>`).join('');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+  document.querySelectorAll('.rbanner').forEach(b => io.observe(b));
+  $('#tname').textContent = (c.game || '').toUpperCase() + ' · BOXEADORES';
+  document.title = 'Friday Night Fight · Boxeadores ' + (c.label || '');
+}
+
 let loadToken = 0;
 function openTournament(id) {
   const t = TOURNAMENTS.find(x => x.id === id) || TOURNAMENTS[0];
@@ -1682,6 +1821,7 @@ function openTournament(id) {
   if (t.type === 'copa') { startCopa(t); return; }
   if (t.type === 'reclass') { startReclass(t); return; }
   if (t.type === 'points') { startPoints(t); return; }
+  if (t.type === 'roster') { startRoster(t); return; }
   document.body.dataset.view = 'tournament'; $('.sec-title').textContent = 'Resultados';
   if (!t.url) { start(t.snapshot, t, true); return; }   // archived tournament: built-in copy
   // 1) Paint instantly with the last data this browser received (or the built-in copy the first time)
