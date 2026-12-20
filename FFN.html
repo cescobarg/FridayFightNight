@@ -164,6 +164,7 @@ body[data-view="roster"] .hero{background:none;border-bottom:0}
 .hero-copy:has(.rb-dq) .rb-bar{display:none}
 .rb-quote{position:relative;display:block;width:max-content;max-width:min(100%,24ch);margin:30px 0 0;padding:20px 28px 18px 30px;border-left:4px solid var(--red);background:linear-gradient(90deg,rgba(227,18,43,.22),rgba(227,18,43,.04) 70%,transparent);font-family:var(--cond);font-weight:800;font-style:italic;font-size:clamp(28px,3.2vw,44px);line-height:.98;letter-spacing:.005em;text-transform:uppercase;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)}
 .rb-quote::before{content:"“";position:absolute;left:14px;top:-38px;font-family:Georgia,serif;font-style:normal;font-size:120px;line-height:1;color:var(--red);opacity:.9;text-shadow:0 6px 24px rgba(227,18,43,.45)}
+.rb-quote.one{max-width:none;white-space:nowrap}
 .rb-quote cite{display:block;margin-top:12px;font-family:var(--cond);font-style:normal;font-weight:700;font-size:13px;letter-spacing:.24em;color:var(--gold);text-shadow:none}
 .rb-quote cite::before{content:"— "}
 .rbanner.flip .rb-quote{margin-left:auto;border-left:0;border-right:4px solid var(--red);padding:20px 30px 18px 28px;background:linear-gradient(270deg,rgba(227,18,43,.22),rgba(227,18,43,.04) 70%,transparent)}
@@ -192,7 +193,7 @@ body[data-view="roster"] .hero{background:none;border-bottom:0}
 .foty-belt svg{width:100%;height:auto}
 .foty-head .eyebrow{justify-content:center}
 .foty-head .eyebrow::after{content:"";width:22px;height:2px;background:var(--gold)}
-.foty-title{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(52px,6vw,80px);letter-spacing:.02em;line-height:.9;margin:0 0 6px;background:linear-gradient(180deg,#fff8dc 0%,#f1d27a 40%,#c89a3c 70%,#8a6420 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(231,196,99,.25))}
+.foty-title{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(52px,6vw,80px);letter-spacing:-.01em;line-height:.86;margin:0 0 6px;background:linear-gradient(180deg,#fff6d0,#e7c463 55%,#a87c26);-webkit-background-clip:text;background-clip:text;color:transparent}
 .foty-sub{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#cbb989;padding:6px 14px;border:1px solid rgba(231,196,99,.3);background:rgba(231,196,99,.06)}
 .foty-sub .dot{width:7px;height:7px;border-radius:50%;background:#46d369;box-shadow:0 0 10px #46d369;animation:fdot 1.6s ease-in-out infinite}
 .foty-sub .dot.off{background:#888;box-shadow:none;animation:none}
@@ -235,6 +236,8 @@ body[data-view="roster"] .hero{background:none;border-bottom:0}
 .foty-crown{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:3;background:linear-gradient(180deg,#f1d27a,#c89a3c);color:#1a1408;font-family:var(--cond);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:3px 12px;white-space:nowrap}
 .foty-card.won{border-color:#e7c463;box-shadow:0 0 0 1px #e7c463 inset,0 0 50px rgba(231,196,99,.35)}
 @media (max-width:980px){.foty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foty-belt{width:90px}}
+.hero-img[data-zoom] img{height:128%!important;bottom:-20%!important;right:-230px!important}
+.rbanner.flip .hero-img[data-zoom] img{right:auto!important;left:-230px!important}
 .hero-img.commentator img{right:0;height:125%;bottom:-107px}
 .pf-img img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:104%;width:auto;max-width:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent 100%);mask-image:linear-gradient(180deg,#000 75%,transparent 100%)}
 .pf-img:not(.cut) img{height:300px;width:300px;bottom:20px;border:1px solid var(--line);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.6);-webkit-mask-image:none;mask-image:none;filter:none}
@@ -934,7 +937,7 @@ const NICKNAMES = {
    Missing images show the fighter's initials. */
 const AVATARS = {
   ps5: n => FIGHTERS[n] && FIGHTERS[n][1] ? CDN + FIGHTERS[n][1] : null,
-  ps3: n => ['Butterbean','Lewis','Frazier','Ali','Johnson'].includes(n) ? 'img/ps3/' + encodeURIComponent(n) + '.webp' : 'img/ps3/' + encodeURIComponent(n) + '.png',
+  ps3: n => ['Butterbean','Lewis','Frazier','Ali','Johnson','Patterson','Dempsey','Marciano','Liston','Foreman','Morrison'].includes(n) ? 'img/ps3/' + encodeURIComponent(n) + '.webp' : 'img/ps3/' + encodeURIComponent(n) + '.png',
   ps2: n => ['Ali','Holyfield','Toney','Brock','Frazier','Patterson'].includes(n) ? 'img/ps2/' + encodeURIComponent(n) + '.webp' : 'img/ps2/' + encodeURIComponent(n) + '.png',
   sega: n => n === 'Patterson' ? 'img/sega/Patterson.webp' : n === 'Marciano' ? 'img/sega/Marciano.webp' : 'img/sega/' + encodeURIComponent(n) + '.png',
   ps1: n => 'img/ps1/' + encodeURIComponent(n) + '.webp',
@@ -943,7 +946,7 @@ const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
-const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
+const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
 const isCutout = (n, game) => game === 'ps5' || (CUTOUTS[game] || []).includes(n);
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════ */
@@ -1120,7 +1123,7 @@ function renderHero() {
           <a class="btn btn-ghost" href="#resultados">Todos los resultados</a>
         </div>
       </div>
-      <div class="hero-img${isCutout(c, CUR_GAME) ? ' cut' : ''}${CUR_GAME === 'ps2' && ['Ali','Holyfield'].includes(c) ? ' ps2-feature' : ''}${CUR_GAME === 'ps3' && c === 'Johnson' ? ' ps3-feature' : ''}">${photoUrl(c) && !M.t.noHeroPhoto ?`<img src="${photoUrl(c)}" alt="${esc(c)}" data-n="${esc(c)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(c))}</div></div>
+      <div class="hero-img${isCutout(c, CUR_GAME) ? ' cut' : ''}${CUR_GAME === 'ps2' && ['Ali','Holyfield'].includes(c) ? ' ps2-feature' : ''}${CUR_GAME === 'ps3' && c === 'Johnson' ? ' ps3-feature' : ''}"${isZoom(c, CUR_GAME) ? ' data-zoom' : ''}>${photoUrl(c) && !M.t.noHeroPhoto ?`<img src="${photoUrl(c)}" alt="${esc(c)}" data-n="${esc(c)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(c))}</div></div>
     </div>`;
   clearInterval(HERO_TIMER);
   if (!next) return;
@@ -1557,6 +1560,9 @@ const BELT_SVG = (() => {
 })();
 /* each belt copy gets its own gradient id (a shared id breaks when the menu copy is hidden) */
 let beltSeq = 0;
+/* Renders with lots of empty space above the head: shown bigger in the big banners */
+const ZOOM = { ps3: ['Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Ali', 'Frazier', 'Morrison', 'Foreman', 'Holyfield'] };
+const isZoom = (n, g) => (ZOOM[g] || []).includes(n);
 const GLOVE_SVG = `<svg class="glove" viewBox="0 0 40 40" aria-hidden="true">
   <defs><linearGradient id="glv" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f1f1f4"/><stop offset=".5" stop-color="#a9a9b2"/><stop offset="1" stop-color="#5e5e68"/></linearGradient></defs>
   <path d="M11.5 7.5c6-4.5 17-3.5 20 3.5 1.8 4.2 1.8 9 0 13-1.2 3-4 4.5-7.5 4.5h-9c-3.3 0-6-2.4-6-6v-9c0-2.6.9-4.6 2.5-6z" fill="url(#glv)" stroke="#2b2b31" stroke-width=".8"/>
@@ -1812,15 +1818,15 @@ function renderReclassTable(rows) {
   const th = (k, label, cls = '') => `<th class="sortable ${cls} ${rcSort.k === k ? 'on' : ''}" data-k="${k}">${label}${rcSort.k === k ? (rcSort.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
   $('#summary').textContent = 'Incluye Ida, Vuelta y las series de las Finales · tocá una columna para ordenar';
   $('#events').innerHTML = `<div class="panel acc rc"><table>
-    <thead><tr><th>#</th>${th('n', 'Peleador')}${th('tours', 'Torneos')}${th('pj', 'PJ')}${th('w', 'G')}${th('l', 'P')}${th('pct', '%')}${th('titles', 'Títulos')}
-      ${RC_GAMES.map(g => th(g, CONSOLES_LABEL[g], 'cons')).join('')}</tr></thead>
+    <thead><tr><th>#</th>${th('n', 'Peleador')}${th('tours', 'Torneos')}${th('pj', 'Peleas')}${th('w', 'G')}${th('l', 'P')}${th('pct', '%')}
+      ${RC_GAMES.map(g => th(g, CONSOLES_LABEL[g], 'cons')).join('')}${th('titles', 'Títulos')}</tr></thead>
     <tbody>${sorted.map((x, i) => `<tr class="${i < 3 && rcSort.k === 'w' && rcSort.dir < 0 ? 'top' : ''} ${x.dq ? 'dq-bg' : ''}">
       <td>${i + 1}</td>
       <td class="nm"><div class="nmw">${photo(x.n, 'mini', x.best)}<b>${esc(x.n)}</b><small>${esc(fullName(x.n))}</small>${x.dq ? '<span class="dq-tag">Doping · Récords anulados</span>' : ''}</div></td>
       <td>${x.tours}</td><td>${x.w + x.l}</td><td><b>${x.w}</b></td><td>${x.l}</td>
       <td class="pct">${Math.round(x.w / Math.max(1, x.w + x.l) * 100)}</td>
-      <td class="rc-titles">${x.titles.length ? x.titles.map(s => `<span title="${esc(s)}">♛</span>`).join('') : '<span class="rc-dim">–</span>'}</td>
       ${RC_GAMES.map(g => `<td class="cons">${x.by[g] ? `${x.by[g].w}-${x.by[g].l}` : '<span class="rc-dim">–</span>'}</td>`).join('')}
+      <td class="rc-titles">${x.titles.length ? x.titles.map(s => `<span title="${esc(s)}">♛</span>`).join('') : '<span class="rc-dim">–</span>'}</td>
     </tr>`).join('')}</tbody></table></div>`;
   $('#events thead').onclick = e => { const h = e.target.closest('th.sortable'); if (!h) return;
     const k = h.dataset.k; rcSort = { k, dir: rcSort.k === k ? -rcSort.dir : (k === 'n' || k === 'l' ? 1 : -1) }; renderReclassTable(rows); };
@@ -1907,6 +1913,7 @@ const COUNTRY = {
 const QUOTES = {
   Marciano: 'I am going to embarrass you',
   Ali: 'You know my name??',
+  Frazier: 'Cortame el párpado... Cortalo',
   Douglas: 'Yo peleo por ti madre',
   Morrison: 'Me tocás y te demando',
   Malone: 'Mi único delito fue tener talento',
@@ -1953,9 +1960,9 @@ function startRoster(t) {
         ${NICKNAMES[n] ? `<div class="fullname">“${esc(NICKNAMES[n])}”</div>` : ''}
         ${proRecord(n)}
         <div class="rb-bar"></div>
-        ${QUOTES[n] ? `<blockquote class="rb-quote">${esc(QUOTES[n])}</blockquote>` : ''}
+        ${QUOTES[n] ? `<blockquote class="rb-quote${QUOTES[n].length <= 32 ? ' one' : ''}">${esc(QUOTES[n])}</blockquote>` : ''}
       </div>
-      <div class="hero-img${isCutout(n, t.game) ? ' cut' : ''}">${DQ_NOTE[n] ? '<div class="rb-stamp">Descalificado</div>' : ''}${photoUrl(n) ? `<img loading="lazy" src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
+      <div class="hero-img${isCutout(n, t.game) ? ' cut' : ''}"${isZoom(n, t.game) ? ' data-zoom' : ''}>${DQ_NOTE[n] ? '<div class="rb-stamp">Descalificado</div>' : ''}${photoUrl(n) ? `<img loading="lazy" src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
     </div></section>`).join('');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
   document.querySelectorAll('.rbanner').forEach(b => io.observe(b));
