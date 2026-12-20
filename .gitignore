@@ -1,0 +1,5 @@
+# internal / not part of the website
+CLAUDE.md
+apps-script/
+_*.html
+img/**/original/
