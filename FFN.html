@@ -121,7 +121,6 @@ button.brand[aria-expanded="true"] .caret{transform:rotate(180deg)}
 .next-card .vs{font-family:var(--cond);font-size:24px;font-weight:700;text-transform:uppercase;line-height:1.1;margin-top:2px}
 .next-card .vs i{font-style:normal;color:var(--dim);font-size:16px;margin:0 6px}
 
-/* ── Layout ─────────────────────────── */
 main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;padding-top:44px;padding-bottom:80px}
 /* ── Final view: bracket + accumulated table ── */
 body[data-view="final"] main .wrap{grid-template-columns:minmax(0,1fr)}
@@ -433,6 +432,9 @@ footer .dedic b{color:var(--text);font-weight:600}
   .hero-stats div{padding:10px 14px}
   .hero-stats b{font-size:24px}
 }
+.hero-img.ps2-feature img{height:118%;right:-38px}
+.hero-img.ps3-feature img{height:115%;right:-40px;top:0;bottom:auto}
+@media (min-width:981px){.hero.hero-johnson .wrap{min-height:520px}.hero.hero-johnson .hero-img{height:520px}}
 </style>
 </head>
 <body>
@@ -799,16 +801,16 @@ const NICKNAMES = {
    Missing images show the fighter's initials. */
 const AVATARS = {
   ps5: n => FIGHTERS[n] && FIGHTERS[n][1] ? CDN + FIGHTERS[n][1] : null,
-  ps3: n => 'img/ps3/' + encodeURIComponent(n) + '.png',
-  ps2: n => 'img/ps2/' + encodeURIComponent(n) + '.png',
+  ps3: n => ['Butterbean','Lewis','Frazier','Ali','Tyson','Johnson'].includes(n) ? 'img/ps3/' + encodeURIComponent(n) + '.webp' : 'img/ps3/' + encodeURIComponent(n) + '.png',
+  ps2: n => ['Ali','Holyfield','Toney','Brock','Frazier','Patterson'].includes(n) ? 'img/ps2/' + encodeURIComponent(n) + '.webp' : 'img/ps2/' + encodeURIComponent(n) + '.png',
   sega: n => n === 'Patterson' ? 'img/sega/Patterson.webp' : n === 'Marciano' ? 'img/sega/Marciano.webp' : 'img/sega/' + encodeURIComponent(n) + '.png',
-  ps1: n => n === 'Shavers' ? 'img/ps1/Shavers.webp' : 'img/ps1/' + encodeURIComponent(n) + '.png',
+  ps1: n => 'img/ps1/' + encodeURIComponent(n) + '.webp',
 };
 const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT NIGHT ROUND 3 (PS2)', sega: 'GREATEST HEAVYWEIGHTS (MEGA DRIVE)', ps1: 'KNOCKOUT KINGS' };
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
-const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali'], ps2: ['Ali', 'Holyfield'], sega: ['Patterson', 'Marciano'], ps1: ['Shavers'] };
+const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
 const isCutout = (n, game) => game === 'ps5' || (CUTOUTS[game] || []).includes(n);
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════ */
@@ -963,6 +965,8 @@ let M, state = { round: 0, q: '', shown: 8 };
 
 function renderHero() {
   const c = M.champ; if (!c) return;
+  $('#hero').classList.toggle('hero-johnson', CUR_GAME === 'ps3' && c === 'Johnson');
+
   const r = M.rec[c], last = M.last, opp = last.a === c ? last.b : last.a;
   const next = M.upcoming.find(u => /confirm/i.test(u.status)) || M.upcoming[0];
   $('#hero').innerHTML = `
@@ -983,7 +987,7 @@ function renderHero() {
           <a class="btn btn-ghost" href="#resultados">Todos los resultados</a>
         </div>
       </div>
-      <div class="hero-img${isCutout(c, CUR_GAME) ? ' cut' : ''}">${photoUrl(c) && !M.t.noHeroPhoto ?`<img src="${photoUrl(c)}" alt="${esc(c)}" data-n="${esc(c)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(c))}</div></div>
+      <div class="hero-img${isCutout(c, CUR_GAME) ? ' cut' : ''}${CUR_GAME === 'ps2' && ['Ali','Holyfield'].includes(c) ? ' ps2-feature' : ''}${CUR_GAME === 'ps3' && c === 'Johnson' ? ' ps3-feature' : ''}">${photoUrl(c) && !M.t.noHeroPhoto ?`<img src="${photoUrl(c)}" alt="${esc(c)}" data-n="${esc(c)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(c))}</div></div>
     </div>
     ${next ? `<div class="next-card"><div class="lbl">Próxima pelea · ${esc(next.status || '')}</div><div class="vs">${esc(next.a)}<i>vs</i>${esc(next.b)}</div></div>` : ''}`;
 }
