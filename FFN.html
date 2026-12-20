@@ -571,7 +571,24 @@ footer .dedic b{color:var(--text);font-weight:600}
 .hero-img.ps2-feature img{height:118%;right:-38px}
 .hero-img.ps3-feature img{height:115%;right:-40px;top:0;bottom:auto}
 @media (min-width:981px){.hero.hero-johnson .wrap{min-height:520px}.hero.hero-johnson .hero-img{height:520px}}
-</style>
+/* ═══ Phones: carousel tuned for small screens (desktop untouched) ═══ */
+@media (max-width:760px){
+  .hero .slide > .wrap:not(.poster){min-height:470px}
+  .hero .slide > .wrap:not(.poster):not(.foty){align-content:center}
+  .hero .wrap.foty{padding:14px 0 40px;gap:12px}
+  .foty-head{padding:0 16px}
+  .foty-title{font-size:46px}
+  .foty-grid,.foty-grid.res{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .foty-grid::-webkit-scrollbar{display:none}
+  .foty-card{flex:0 0 64%;scroll-snap-align:center}
+  .foty-card:hover{transform:none}
+  .foty-art{height:210px}
+  .foty-grid.res .foty-art{height:176px}
+  .foty-names{font-size:18px}
+  .brand .brand-mark{display:none}
+  .hc-dots{bottom:12px}
+  .hc-dots button{width:22px}
+}</style>
 </head>
 <body>
 
@@ -1149,7 +1166,6 @@ function renderHero() {
         <div class="fullname">TiempodeVideojuegos</div>
         <div class="hero-actions" style="margin-top:30px">
           <a class="btn btn-red" target="_blank" rel="noopener" href="https://kick.com/tiempodevideojuegosok">${PLAY} Ver en vivo en Kick</a>
-          <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://ceneka.net/mp/d/tiempodevideojuegos">Comprá tu entrada</a>
         </div>
       </div>
       <div class="hero-img cut commentator"><img src="img/brand/emilio.webp" alt="Emilio González Moreira"></div>
@@ -1165,6 +1181,17 @@ function renderHero() {
   $('#hero .hc-arrow.prev').onclick = () => { go(cur - 1); restart(); };
   $('#hero .hc-arrow.next').onclick = () => { go(cur + 1); restart(); };
   dots.forEach((d, k) => d.onclick = () => { go(k); restart(); });
+  // Touch: swipe left/right to change slide (the FOTY cards scroll sideways on their own)
+  let tx = null, ty = 0;
+  $('#hero').ontouchstart = e => {
+    if (e.target.closest('.foty-grid')) { clearInterval(HERO_TIMER); tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  };
+  $('#hero').ontouchend = e => {
+    if (tx == null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(cur + (dx < 0 ? 1 : -1)); restart(); }
+  };
   restart();
 }
 let HERO_TIMER;
