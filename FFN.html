@@ -116,6 +116,31 @@ button.brand[aria-expanded="true"] .caret{transform:rotate(180deg)}
 .btn svg{width:14px;height:14px}
 .hero-img{position:relative;align-self:end;height:440px}
 .hero-img img{position:absolute;bottom:0;right:-20px;height:104%;width:auto;max-width:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
+.hero .slide{display:none}
+.hero .slide.on{display:block;animation:hcIn .5s ease}
+@keyframes hcIn{from{opacity:0}to{opacity:1}}
+.hc-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border:1px solid var(--line);background:rgba(17,17,19,.7);color:#fff;font-size:28px;line-height:1;cursor:pointer;border-radius:50%}
+.hc-arrow:hover{background:var(--red)}
+.hc-arrow.prev{left:12px}.hc-arrow.next{right:12px}
+.hc-dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.hc-dots button{width:28px;height:4px;border:0;background:rgba(255,255,255,.25);cursor:pointer;padding:0}
+.hc-dots button.on{background:var(--red)}
+.hero .wrap.poster{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;min-height:560px;gap:0}
+.pf{position:relative;height:560px;display:flex;flex-direction:column;justify-content:flex-end}
+.pf-img{position:absolute;inset:0}
+@media (min-width:981px){.hero .slide:first-child .wrap{min-height:560px}.hero .slide:first-child .hero-img{height:560px}}
+.pf-img img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:104%;width:auto;max-width:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent 100%);mask-image:linear-gradient(180deg,#000 75%,transparent 100%)}
+.pf-img:not(.cut) img{height:300px;width:300px;bottom:20px;border:1px solid var(--line);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.6);-webkit-mask-image:none;mask-image:none;filter:none}
+.pf-img img + .hero-ini{display:none}
+.pf-img .hero-ini{right:auto;left:50%;transform:translateX(-50%);font-size:160px}
+.pf-name{position:relative;z-index:1;text-align:center;padding-bottom:30px;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.9)}
+.pf-name span{color:#ddd!important}
+.pf-name b{display:block;font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(26px,3.2vw,44px);line-height:.95}
+.pf-name span{display:block;font-family:var(--cond);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pf-name em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red2);margin-top:4px}
+.pv{align-self:center;text-align:center;padding:0 10px;z-index:2}
+.pv-vs{font-family:var(--cond);font-weight:800;font-style:italic;font-size:clamp(80px,11vw,150px);line-height:.9;color:var(--red);text-shadow:0 6px 30px rgba(227,18,43,.45);margin:8px 0}
+@media (max-width:760px){.pf{height:320px}.pf-img:not(.cut) img{height:150px;width:150px}.pf-name b{font-size:20px}.pv-vs{font-size:60px}.hc-arrow{display:none}}
 .next-card{position:absolute;right:24px;top:28px;background:rgba(17,17,19,.85);backdrop-filter:blur(6px);border:1px solid var(--line);border-left:3px solid var(--red);padding:12px 16px;min-width:230px;z-index:2}
 .next-card .lbl{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red2)}
 .next-card .vs{font-family:var(--cond);font-size:24px;font-weight:700;text-transform:uppercase;line-height:1.1;margin-top:2px}
@@ -988,9 +1013,36 @@ function renderHero() {
         </div>
       </div>
       <div class="hero-img${isCutout(c, CUR_GAME) ? ' cut' : ''}${CUR_GAME === 'ps2' && ['Ali','Holyfield'].includes(c) ? ' ps2-feature' : ''}${CUR_GAME === 'ps3' && c === 'Johnson' ? ' ps3-feature' : ''}">${photoUrl(c) && !M.t.noHeroPhoto ?`<img src="${photoUrl(c)}" alt="${esc(c)}" data-n="${esc(c)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(c))}</div></div>
-    </div>
-    ${next ? `<div class="next-card"><div class="lbl">Próxima pelea · ${esc(next.status || '')}</div><div class="vs">${esc(next.a)}<i>vs</i>${esc(next.b)}</div></div>` : ''}`;
+    </div>`;
+  clearInterval(HERO_TIMER);
+  if (!next) return;
+  const side = (n, cls) => {
+    const rr = M.rec[n] || { w: 0, l: 0 };
+    return `<div class="pf ${cls}">
+      <div class="pf-img${isCutout(n, CUR_GAME) ? ' cut' : ''}">${photoUrl(n) ? `<img src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
+      <div class="pf-name"><b>${esc(fullName(n))}</b>${NICKNAMES[n] ? `<span>“${esc(NICKNAMES[n])}”</span>` : ''}${n === c ? '<em>Campeón Interino</em>' : ''}</div>
+    </div>`;
+  };
+  const champSlide = $('#hero').innerHTML;
+  $('#hero').innerHTML = `
+    <div class="slide on">${champSlide}</div>
+    <div class="slide"><div class="wrap poster">
+      ${side(next.a, 'pa')}
+      <div class="pv"><div class="eyebrow">Próxima pelea${next.status ? ' · ' + esc(next.status) : ''}</div><div class="pv-vs">VS</div><div class="eyebrow">${esc(M.t.name)}</div></div>
+      ${side(next.b, 'pb')}
+    </div></div>
+    <button class="hc-arrow prev" aria-label="Anterior">‹</button><button class="hc-arrow next" aria-label="Siguiente">›</button>
+    <div class="hc-dots"><button class="on" aria-label="Campeón"></button><button aria-label="Próxima pelea"></button></div>`;
+  const slides = [...$('#hero').querySelectorAll('.slide')], dots = [...$('#hero').querySelectorAll('.hc-dots button')];
+  let cur = 0;
+  const go = i => { cur = (i + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('on', k === cur)); dots.forEach((d, k) => d.classList.toggle('on', k === cur)); };
+  const restart = () => { clearInterval(HERO_TIMER); HERO_TIMER = setInterval(() => go(cur + 1), 8000); };
+  $('#hero .hc-arrow.prev').onclick = () => { go(cur - 1); restart(); };
+  $('#hero .hc-arrow.next').onclick = () => { go(cur + 1); restart(); };
+  dots.forEach((d, k) => d.onclick = () => { go(k); restart(); });
+  restart();
 }
+let HERO_TIMER;
 
 function renderChips() {
   const rs = Object.values(M.rounds).filter(r => M.nights.some(n => n.rounds.includes(r.n)));
