@@ -993,7 +993,7 @@ const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
-const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
+const CUTOUTS = { ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones', 'Haye'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
 const isCutout = (n, game) => game === 'ps5' || (CUTOUTS[game] || []).includes(n);
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════ */
