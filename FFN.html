@@ -619,7 +619,50 @@ footer .dedic b{color:var(--text);font-weight:600}
   .rbanner .hero-copy,.rbanner.flip .hero-copy{padding:6px 0 36px!important;order:0;text-align:left;width:100%;align-self:stretch;margin:0!important}
   .rbanner .rb-num{display:none}
   .rbanner .rb-stamp{font-size:36px}
-}</style>
+}
+/* ═══ "Próxima pelea" as the event poster: logo, Emilio behind, fighters in front ═══ */
+.ps{position:relative;height:740px;max-width:1240px;margin:0 auto;isolation:isolate}
+.ps-top{position:absolute;z-index:3;left:0;right:0;top:16px;text-align:center}
+.ps-pre{font-family:var(--cond);font-weight:600;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#e6e8f2;margin-bottom:6px}
+.ps-pre em{font-style:normal;color:var(--gold);font-size:14px;margin-left:4px}
+.ps-logo{height:206px;width:auto;margin:0 auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+.ps-emilio{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:62px;height:440px;width:auto;max-width:none;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.ps-f{position:absolute;z-index:2;bottom:0;width:46%;height:560px}
+.ps-f.l{left:0}.ps-f.r{right:0}
+.ps-f img{position:absolute;bottom:60px;height:500px;width:auto;max-width:none;filter:drop-shadow(0 14px 26px rgba(0,0,0,.75))}
+.ps-f.l img{left:50%;transform:translateX(-50%)}
+.ps-f.r img{right:50%;transform:translateX(50%)}
+.ps-f:not(.cut) img{height:260px;width:260px;bottom:190px;object-fit:cover;border:2px solid rgba(255,255,255,.2)}
+.ps-f img + .hero-ini{display:none}
+.ps-f .hero-ini{left:0;right:0;bottom:200px;text-align:center}
+.slide .ps::after{content:"";position:absolute;z-index:2;left:-50vw;right:-50vw;bottom:0;height:300px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(10,10,11,.82) 55%,var(--bg) 88%)}
+.ps-name{position:absolute;z-index:4;left:0;right:0;top:342px;text-align:center;text-shadow:0 2px 6px #000,0 0 18px #000}
+.ps-f{z-index:auto}
+.ps-f img{z-index:2}
+.ps-f.cut img,.ps-emilio{-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 97%);mask-image:linear-gradient(180deg,#000 78%,transparent 97%)}
+.ps-name b{display:block;font-family:var(--cond);font-weight:800;font-size:44px;line-height:.95;text-transform:uppercase}
+.ps-name span{display:block;font-family:var(--cond);font-weight:600;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:#d5d8e6;margin-top:3px}
+.ps-name em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:4px}
+.ps-foot{position:absolute;z-index:5;left:0;right:0;bottom:34px;text-align:center;text-transform:uppercase;font-family:var(--cond)}
+.ps-title{font-weight:800;font-size:58px;line-height:1;letter-spacing:.01em;background:linear-gradient(180deg,#d9ccff,#8d63ff 55%,#6a3df0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.7))}
+.ps-where{font-weight:700;font-size:20px;letter-spacing:.08em;color:#fff;margin-top:2px}
+.ps-where i{font-style:normal;color:#8d63ff;margin:0 4px}
+@media (max-width:760px){
+  .ps{height:640px}
+  .ps-pre{font-size:13px}.ps-pre em{font-size:11px}
+  .ps-logo{height:150px}
+  .ps-emilio{height:330px;bottom:130px}
+  .ps-f{width:50%;height:400px}
+  .ps-f img{height:310px;bottom:110px}
+  .ps-f.l img{left:38%}.ps-f.r img{right:38%}
+  .ps-f:not(.cut) img{height:130px;width:130px;bottom:190px}
+  .ps-f .hero-ini{font-size:110px}
+  .ps-name{top:218px;padding:0 6px}
+  .ps-name b{font-size:25px}.ps-name span{font-size:13px}.ps-name em{font-size:10px;letter-spacing:.1em}
+  .ps-foot{bottom:32px}
+  .ps-title{font-size:34px}.ps-where{font-size:15px}
+}
+</style>
 </head>
 <body>
 
@@ -1155,6 +1198,10 @@ function buildModel(data, t) {
 /* ═══ Render ══════════════════════════════════════════════════════════ */
 let M, state = { round: 0, q: '', shown: 8 };
 
+/* One fighter of the "Próxima pelea" poster */
+const posterSide = (n, cls, champ) => `<div class="ps-f ${cls}${isCutout(n, CUR_GAME) ? ' cut' : ''}">
+  ${photoUrl(n) ? `<img src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div>
+  <div class="ps-name"><b>${esc(fullName(n))}</b>${NICKNAMES[n] ? `<span>“${esc(NICKNAMES[n])}”</span>` : ''}${n === champ ? '<em>Campeón Interino</em>' : ''}</div></div>`;
 function renderHero() {
   const c = M.champ;
   if (!c) {   // tournament not started yet: poster of the opening fight
@@ -1194,20 +1241,16 @@ function renderHero() {
     </div>`;
   clearInterval(HERO_TIMER);
   if (!next) return;
-  const side = (n, cls) => {
-    const rr = M.rec[n] || { w: 0, l: 0 };
-    return `<div class="pf ${cls}">
-      <div class="pf-img${isCutout(n, CUR_GAME) ? ' cut' : ''}">${photoUrl(n) ? `<img src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
-      <div class="pf-name"><b>${esc(fullName(n))}</b>${NICKNAMES[n] ? `<span>“${esc(NICKNAMES[n])}”</span>` : ''}${n === c ? '<em>Campeón Interino</em>' : ''}</div>
-    </div>`;
-  };
   const champSlide = $('#hero').innerHTML;
   $('#hero').innerHTML = `
     <div class="slide on">${champSlide}</div>
-    <div class="slide"><div class="wrap poster">
-      ${side(next.a, 'pa')}
-      <div class="pv"><div class="eyebrow">Próxima pelea${next.status ? ' · ' + esc(next.status) : ''}</div><div class="pv-vs">VS</div><div class="eyebrow">${esc(M.t.name)}</div></div>
-      ${side(next.b, 'pb')}
+    <div class="slide"><div class="ps">
+      <div class="ps-top"><div class="ps-pre">Tiempo de Videojuegos <em>presenta</em></div>
+        <img class="ps-logo" src="img/brand/poster-logo.webp" alt="Friday Night Fight"></div>
+      <img class="ps-emilio" src="img/brand/poster-emilio.webp" alt="Emilio González Moreira">
+      ${posterSide(next.a, 'l', c)}${posterSide(next.b, 'r', c)}
+      <div class="ps-foot"><div class="ps-title">Próxima pelea</div>
+        <div class="ps-where">En vivo por Kick <i>·</i> ${esc(M.t.name)}</div></div>
     </div></div>
     <div class="slide"><div class="wrap">
       <div class="hero-copy">
