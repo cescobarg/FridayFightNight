@@ -196,7 +196,7 @@ body[data-view="roster"] .hero{background:none;border-bottom:0}
 .foty-head .eyebrow::after{content:"";width:22px;height:2px;background:var(--gold)}
 .foty-title{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(52px,6vw,80px);letter-spacing:-.01em;line-height:.86;margin:0 0 6px;background:linear-gradient(180deg,#fff6d0,#e7c463 55%,#a87c26);-webkit-background-clip:text;background-clip:text;color:transparent}
 .foty-sub{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#cbb989;padding:6px 14px;border:1px solid rgba(231,196,99,.3);background:rgba(231,196,99,.06)}
-.foty-sub .dot{width:7px;height:7px;border-radius:50%;background:#46d369;box-shadow:0 0 10px #46d369;animation:fdot 1.6s ease-in-out infinite}
+.foty-sub .dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#46d369;box-shadow:0 0 10px #46d369;animation:fdot 1.6s ease-in-out infinite}
 .foty-sub .dot.off{background:#888;box-shadow:none;animation:none}
 @keyframes fdot{50%{opacity:.35}}
 .foty-grid{position:relative;display:grid;grid-template-columns:repeat(min(var(--n),5),minmax(0,1fr));gap:16px;max-width:1320px;margin:0 auto;width:100%}
@@ -839,8 +839,8 @@ const SNAPSHOT_SEGA_VUELTA = segaSnap('SEGA Vuelta', [
   ['Marciano','Louis','Marciano','BuQOhRC4-3w',5702,1], ['Marciano','Dempsey','Marciano','V3BcfluYrnQ',3866,1],
 ]);
 
-/* PS1 Vuelta (there is no PS1 Ida: "la ida no se hace"). Copy of the sheet tab "PS1 Vuelta". */
-const SNAPSHOT_PS1_VUELTA = (() => {
+/* PS1: one complete tournament, Ida and Vuelta together. Copy of the sheet tab "PS1 Vuelta". */
+const SNAPSHOT_PS1 = (() => {
   const F = [
     ['Tua','Butterbean','Butterbean','wIlTlGxwdig',2705,1], ['Tua','Lewis','Lewis','NKk7v3dW_hY',5609,2],
     ['Tua','Grant','Grant','Xss99TpTkf0',5688,6], ['Tua','Ali','Tua','NKk7v3dW_hY',2008,2],
@@ -902,7 +902,7 @@ const TOURNAMENTS = [
   { id: 'ps2-ida',    name: 'PS2 Ida',    sub: 'Fight Night Round 3 (PS2) · Primera vuelta', game: 'ps2', url: null, snapshot: SNAPSHOT_PS2_IDA, dir: -1, closed: true,
     champion: 'Ali',
     final: { label: 'Final PS2', vs: 'Holyfield', from: 'campeón de PS2 Vuelta' } },
-  { id: 'ps1-vuelta', name: 'PS1 Vuelta', sub: 'Knockout Kings · Única vuelta', game: 'ps1', url: null, snapshot: SNAPSHOT_PS1_VUELTA, dir: 1, closed: true, champion: 'Shavers' },
+  { id: 'ps1-vuelta', name: 'PS1 Ida y Vuelta', stage: 'Ida y Vuelta', sub: 'Knockout Kings · Torneo completo', game: 'ps1', url: null, snapshot: SNAPSHOT_PS1, dir: 1, closed: true, champion: 'Shavers' },
   { id: 'sega-vuelta', name: 'SEGA Vuelta', sub: 'Greatest Heavyweights · Segunda vuelta', game: 'sega', url: null, snapshot: SNAPSHOT_SEGA_VUELTA, dir: 1, closed: true,
     final: { label: 'Final SEGA', vs: 'Patterson', from: 'campeón de SEGA Ida' } },
   { id: 'sega-ida',    name: 'SEGA Ida',    sub: 'Greatest Heavyweights · Primera vuelta',  game: 'sega', url: null, snapshot: SNAPSHOT_SEGA_IDA, dir: -1, closed: true,
@@ -1034,7 +1034,6 @@ const DISQUALIFIED = ['Malone'];
    roster (wrapping to the top) that they haven't fought yet. Returns the confirmed
    fight plus the possible ones two fights ahead, like the sheet's "Próximas Peleas". */
 function nextFights(roster, fights, timeline, dir = 1) {
-  if (timeline.length < 2) return [];
   const N = roster.length, idx = Object.fromEntries(roster.map((n, i) => [n, i]));
   const key = (a, b) => [a, b].sort().join('|');
   const fought = new Set(fights.map(f => key(f.a, f.b)));
@@ -1047,9 +1046,8 @@ function nextFights(roster, fights, timeline, dir = 1) {
     }
     return null;
   };
-  const last = timeline[timeline.length - 1], prevChamp = timeline[timeline.length - 2].winner;
-  const challenger = last.a === prevChamp ? last.b : last.a;   // the one coming down the roster
   const out = [];
+  const uniq = l => l.sort((x, y) => x.depth - y.depth).filter((u, i, all) => all.findIndex(v => key(v.a, v.b) === key(u.a, u.b)) === i);
   const branch = (champ, ptr, depth, extra, status) => {
     const nx = nextOpp(champ, ptr, extra); if (!nx) return;
     out.push({ a: champ, b: nx.opp, status, depth });
@@ -1058,8 +1056,18 @@ function nextFights(roster, fights, timeline, dir = 1) {
     branch(champ, nx.ptr, depth + 1, ex, 'Posible');      // if the champion wins
     branch(nx.opp, nx.ptr, depth + 1, ex, 'Posible');     // if the challenger wins
   };
+  if (!timeline.length) {   // not started: the first two of the roster, in the tournament's direction
+    const [a, b] = (dir === 1 ? [...roster] : [...roster].reverse()).filter(n => !DISQUALIFIED.includes(n));
+    if (!b) return [];
+    out.push({ a, b, status: 'Confirmada', depth: 0 });
+    [a, b].forEach(w => branch(w, idx[b], 1, [key(a, b)], 'Posible'));
+    return uniq(out);
+  }
+  const last = timeline[timeline.length - 1], prev = timeline[timeline.length - 2];
+  // the one coming along the roster (in the first fight, whoever is further ahead)
+  const challenger = prev ? (last.a === prev.winner ? last.b : last.a) : ((idx[last.a] - idx[last.b]) * dir > 0 ? last.a : last.b);
   branch(last.winner, idx[challenger], 0, [], 'Confirmada');
-  return out.sort((x, y) => x.depth - y.depth);
+  return uniq(out);
 }
 
 /* Fights without a video minute (t ties) are ordered by the chain: each fight features
@@ -1148,7 +1156,18 @@ function buildModel(data, t) {
 let M, state = { round: 0, q: '', shown: 8 };
 
 function renderHero() {
-  const c = M.champ; if (!c) return;
+  const c = M.champ;
+  if (!c) {   // tournament not started yet: poster of the opening fight
+    clearInterval(HERO_TIMER);
+    const u = M.upcoming[0];
+    const side = n => `<div class="pf">
+      <div class="pf-img${isCutout(n, CUR_GAME) ? ' cut' : ''}">${photoUrl(n) ? `<img src="${photoUrl(n)}" alt="${esc(n)}" data-n="${esc(n)}" ${IMG_FALLBACK}>` : ''}<div class="hero-ini">${esc(initials(n))}</div></div>
+      <div class="pf-name"><b>${esc(fullName(n))}</b>${NICKNAMES[n] ? `<span>“${esc(NICKNAMES[n])}”</span>` : ''}</div></div>`;
+    $('#hero').innerHTML = u ? `<div class="slide on"><div class="wrap poster">${side(u.a)}
+      <div class="pv"><div class="eyebrow">Primera pelea</div><div class="pv-vs">VS</div><div class="eyebrow">${esc(M.t.name)}</div></div>
+      ${side(u.b)}</div></div>` : '';
+    return;
+  }
   $('#hero').classList.toggle('hero-johnson', CUR_GAME === 'ps3' && c === 'Johnson');
 
   const r = M.rec[c], last = M.last, opp = last.a === c ? last.b : last.a;
@@ -1229,7 +1248,7 @@ let HERO_TIMER;
 
 /* ═══ FOTY · Pelea del Año (nominees + votes live in the Sheet tabs "FOTY" / "FOTY Votos") ═══ */
 const FOTY_KEY = 'ffn-foty', FOTY_VOTE_KEY = 'ffn-foty-vote', FOTY_VOTER_KEY = 'ffn-foty-voter';
-let FOTY_DATA = (() => { try { return JSON.parse(localStorage.getItem(FOTY_KEY)); } catch { return null; } })();
+let FOTY_DATA = (() => { try { const d = JSON.parse(localStorage.getItem(FOTY_KEY)); if (d) d.tally = d.tally || {}; return d; } catch { return null; } })();
 let FOTY_BUSY = false;
 const fotyVoter = () => {
   let v = localStorage.getItem(FOTY_VOTER_KEY);
@@ -1250,7 +1269,8 @@ function fotyHtml() {
   const d = FOTY_DATA;
   const head = (sub, on) => `<div class="foty-head">
     <div class="eyebrow">Friday Night Fight Awards</div>
-    <h2 class="foty-title">${esc(d && d.title || 'FOTY')}</h2></div>`;
+    <h2 class="foty-title">${esc(d && d.title || 'FOTY')}</h2>
+    <div class="foty-sub"><span class="dot${on ? '' : ' off'}"></span>${esc(sub)}</div></div>`;
   if (!d) return head('Cargando nominadas…');
   if (!d.nominees || !d.nominees.length) return head('Nominadas próximamente');
   const total = d.nominees.reduce((s, x) => s + (d.tally[x.id] || 0), 0);
@@ -1279,7 +1299,7 @@ function fotyHtml() {
       </div>`; }).join('')}</div>`;
 }
 function fotyRender() { const el = $('#foty'); if (el) el.innerHTML = fotyHtml(); }
-function fotySave(d) { FOTY_DATA = d; try { localStorage.setItem(FOTY_KEY, JSON.stringify(d)); } catch {} }
+function fotySave(d) { d.tally = d.tally || {}; FOTY_DATA = d; try { localStorage.setItem(FOTY_KEY, JSON.stringify(d)); } catch {} }
 function loadFoty() {
   loadLive(SCRIPT_URL + '?action=foty').then(d => { if (d && Array.isArray(d.nominees) && !d.error) { fotySave(d); fotyRender(); } }).catch(() => {});
 }
@@ -1320,7 +1340,7 @@ function renderEvents() {
     (!q || [f.a, f.b, fullName(f.a), fullName(f.b)].some(s => s.toLowerCase().includes(q)));
   const list = M.nights.map(n => ({ ...n, fights: n.fights.filter(match) })).filter(n => n.fights.length);
 
-  if (!list.length) { $('#events').innerHTML = `<div class="empty">No hay peleas que coincidan.</div>`; return; }
+  if (!list.length) { $('#events').innerHTML = `<div class="empty">${M.played ? 'No hay peleas que coincidan.' : 'Todavía no se jugó ninguna pelea.'}</div>`; return; }
   const visible = list.slice(0, state.shown);
   $('#events').innerHTML = visible.map(n => {
     const d = n.date;
@@ -1381,7 +1401,7 @@ function renderSide() {
 
 function render() {
   renderHero(); renderChips(); renderEvents(); renderSide();
-  $('#summary').textContent = `${M.played} peleas en ${M.nights.length} noches · más recientes primero${M.hasDates ? '' : ' (orden reconstruido)'}`;
+  $('#summary').textContent = !M.played ? 'El torneo todavía no empezó' : `${M.played} peleas en ${M.nights.length} noches · más recientes primero${M.hasDates ? '' : ' (orden reconstruido)'}`;
   render.footer();
 }
 render.footer = () => {
@@ -1414,7 +1434,7 @@ TOURNAMENTS.push(
    plus the Final champion who waits for the bracket winner. Fighters not in the Copa go down to "la B". */
 const COPA = {
   sega: { champ: 'Marciano', pairs: [['Frazier','Ali'],['Tyson','Dempsey'],['Louis','Holmes'],['Holyfield','Patterson']] },
-  ps1:  { champ: 'Shavers',  pairs: [['Ali','Butterbean'],['Louis','Liston'],['Norton','Tua'],['Frazier','Lewis'],['Holyfield','Moore'],['Marciano','Grant'],['Holmes','Dempsey'],['Patterson','Bruno']] },
+  ps1:  { champ: 'Shavers', pairs: [['Ali','Butterbean'],['Louis','Liston'],['Norton','Tua'],['Frazier','Lewis'],['Holyfield','Moore'],['Marciano','Grant'],['Holmes','Dempsey'],['Patterson','Bruno']] },
   ps2:  { champ: 'Holyfield', pairs: [['Holyfield',null],['Frazier','Roy Jones'],['Toney','Brock'],['Ali','Patterson']] },
   ps3:  { champ: 'Johnson',  pairs: [['Vladimir','Dawson'],['Vitali','Dempsey'],['Marciano','Butterbean'],['Louis','Roy Jones'],['Frazier','Holyfield'],['Lewis','Haye'],['Ali','Chambers'],['Tyson','Patterson']] },
   // PS5: only a provisional ranking so far (no pairings yet)
@@ -1443,6 +1463,7 @@ TOURNAMENTS.push({ id: 'ps5-boxeadores', name: 'PS5 Boxeadores', sub: 'Los pelea
 TOURNAMENTS.push({ id: 'sega-boxeadores', name: 'SEGA Boxeadores', sub: 'Los peleadores', game: 'sega', type: 'roster', from: 'sega-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps2-boxeadores', name: 'PS2 Boxeadores', sub: 'Los peleadores', game: 'ps2', type: 'roster', from: 'ps2-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps3-boxeadores', name: 'PS3 Boxeadores', sub: 'Los peleadores', game: 'ps3', type: 'roster', from: 'ps3-vuelta', closed: true });
+TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'ps1', type: 'roster', from: 'ps1-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
 TOURNAMENTS.push({ id: 'puntos', name: 'Tabla de puntos', sub: 'Todas las consolas', game: 'general', type: 'points', closed: true });
 /* Menu groups: one line per console/game, Ida/Vuelta in a flyout on hover */
@@ -1471,8 +1492,8 @@ function renderMenu() {
     </div>`;
   }).join('');
 }
-const STAGE_ORDER = { Boxeadores: -1, Ida: 0, Vuelta: 1, Final: 2, Copa: 3 };
-const stageOf = t => t.name.split(' ').pop();   // "PS3 Ida" -> "Ida"
+const STAGE_ORDER = { Boxeadores: -1, Ida: 0, Vuelta: 1, 'Ida y Vuelta': 1, Final: 2, Copa: 3 };
+const stageOf = t => t.stage || t.name.split(' ').pop();   // "PS3 Ida" -> "Ida"
 function tournamentItems(list) {
   list = [...list].sort((a, b) => (STAGE_ORDER[stageOf(a)] ?? 9) - (STAGE_ORDER[stageOf(b)] ?? 9));
   return list.map(t => {
@@ -1592,7 +1613,9 @@ function loadLive(url) {
   });
 }
 const cacheKey = t => 'ffn-' + t.id;
-function readCache(t) { try { return JSON.parse(localStorage.getItem(cacheKey(t))); } catch { return null; } }
+/* A Sheet response is usable only with a roster and a fight list (the script may answer {error: ...}) */
+const validData = d => !!d && Array.isArray(d.fighters) && d.fighters.length > 0 && Array.isArray(d.fights) && d.fights.every(f => f && f.a && f.b);
+function readCache(t) { try { const d = JSON.parse(localStorage.getItem(cacheKey(t))); return validData(d) ? d : null; } catch { return null; } }
 function writeCache(t, d) { try { localStorage.setItem(cacheKey(t), JSON.stringify(d)); } catch {} }
 function syncing(on) { const el = $('#updated'); el.classList.toggle('syncing', on); if (on) el.textContent = 'Actualizando…'; }
 
@@ -1761,7 +1784,7 @@ function startCopa(t) {
         <div class="cup-matches"><div class="cup-cc">
           ${photo(c.champ, 'ph bph')}
           <b>${esc(fullName(c.champ))}</b>
-          <span>Campeón de la Final ${esc(cons)} · espera al ganador del cuadro</span>
+          <span>${TOURNAMENTS.some(x => x.game === t.game && x.type === 'final') ? 'Campeón de la Final ' : 'Campeón de '}${esc(cons)} · espera al ganador del cuadro</span>
         </div></div>
       </div>
     </div>`;
@@ -1893,7 +1916,7 @@ function renderReclassTable(rows) {
 /* ═══ Tabla de puntos ═════════════════════════════════════════════════
    Per console: 3 pts = Final winner, 2 pts = Final loser, 1 pt = best of the rest in the
    accumulated Ida + Vuelta table (most wins, then fewest losses). A console without a Final
-   (single tournament, e.g. PS1) gives 3-2-1 to the top three of its table.
+   (single tournament) gives 3-2-1 to the top three of its table.
    Pending Finals give no points yet. Disqualified fighters never score. */
 function podiumOf(g) {
   const tours = TOURNAMENTS.filter(x => x.game === g && !x.type);
@@ -1966,6 +1989,7 @@ const COUNTRY = {
   Morrison: 'us', Douglas: 'us', Bruno: 'gb', Holmes: 'us', Frazier: 'us', Ali: 'us', Patterson: 'uy', Marciano: 'us', Louis: 'us',
   Dempsey: 'us', Johnson: 'us', Lewis: 'gb', Holyfield: 'us', Tyson: 'us', Foreman: 'us', Liston: 'us', Toney: 'us', Brock: 'us',
   Shavers: 'us', Moore: 'us', Tua: 'nz', Haye: 'gb', Chambers: 'us', Arreola: 'us', Dawson: 'us',
+  Grant: 'us', Norton: 'us', Johansson: 'se',
 };
 /* Signature phrases shown on the fighter's banner */
 const QUOTES = {
@@ -1991,6 +2015,8 @@ const PRO_RECORD = {
   Liston: [50, 4, 0, 39], Foreman: [76, 5, 0, 68], Lewis: [41, 2, 1, 32], Haye: [28, 4, 0, 26],
   Dawson: [36, 5, 0, 19], Arreola: [38, 6, 1, 33],
   Joyce: [16, 4, 0, 15], Wallin: [28, 4, 0, null], Martin: [30, 6, 1, null],
+  Tua: [52, 5, 2, 43], Grant: [48, 7, 0, 36], Shavers: [76, 14, 1, 70], Norton: [42, 7, 1, 33],
+  Johansson: [26, 2, 0, 17], Moore: [186, 23, 10, 132],
 };
 const proRecord = n => {
   const r = PRO_RECORD[n]; if (!r) return '';
@@ -2032,6 +2058,8 @@ let loadToken = 0;
 function openTournament(id) {
   const t = TOURNAMENTS.find(x => x.id === id) || TOURNAMENTS[0];
   const token = ++loadToken;
+  clearInterval(HERO_TIMER); $('#hero').ontouchstart = $('#hero').ontouchend = null;   // carousel of the previous view
+  $('#hero').classList.remove('hero-johnson');
   state = { round: 0, q: '', shown: 8 }; $('#q').value = '';
   $('#notice').classList.remove('show'); syncing(false);
   window.scrollTo(0, 0);
@@ -2049,6 +2077,7 @@ function openTournament(id) {
   // 2) Refresh from the Sheet in the background; re-render only if something changed
   syncing(true);
   loadLive(t.url).then(d => {
+    if (!validData(d)) throw new Error('bad response');  // never cache or paint a broken response
     writeCache(t, d);
     if (token !== loadToken) return;                    // user switched tournament meanwhile
     const changed = !cached || JSON.stringify(d.fights) !== JSON.stringify(cached.fights);
