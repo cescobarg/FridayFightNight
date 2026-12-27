@@ -835,11 +835,12 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
-  fighters: ['Graziano','Robinson','LaMotta','Duran','Hearns','Leonard','Hagler','Toney'],   // provisional order after the opening fight
+  fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Hearns','Leonard','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
-  fights: [{ a: 'Graziano', b: 'Robinson', winner: 'Robinson', video: null, t: 0, round: 1 },
-    { a: 'Robinson', b: 'LaMotta', winner: 'LaMotta', video: null, t: 0, round: 1 },
-    { a: 'LaMotta', b: 'Duran', winner: 'LaMotta', video: null, t: 0, round: 1 }], upcoming: [], videos: {} };
+  fights: [{ a: 'Graziano', b: 'Robinson', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
+    { a: 'Robinson', b: 'LaMotta', winner: 'LaMotta', video: null, t: 0, round: 1, night: 1 },
+    { a: 'LaMotta', b: 'Duran', winner: 'LaMotta', video: null, t: 0, round: 1, night: 2 },
+    { a: 'LaMotta', b: 'Hagler', winner: 'LaMotta', video: null, t: 0, round: 1, night: 2 }], upcoming: [], videos: {} };
 const SNAPSHOT_PS3_IDA = {"sheet":"PS3 Ida",
   "fighters":["Arreola","Chambers","Dawson","Haye","Vladimir","Roy Jones","Vitali","Butterbean","Lewis","Holyfield","Foreman","Morrison","Tyson","Frazier","Ali","Liston","Patterson","Marciano","Louis","Dempsey","Johnson"],
   "rounds":[{"n":1,"label":"Primera Vuelta","color":"#00ff00"},{"n":2,"label":"Segunda Vuelta","color":"#ffff00"},{"n":3,"label":"Tercera Vuelta","color":"#ff6d01"},{"n":4,"label":"Cuarta Vuelta","color":"#4285f4"},{"n":5,"label":"Quinta Vuelta","color":"#ff00ff"},{"n":6,"label":"Sexta Vuelta","color":"#c27ba0"}],
@@ -1257,18 +1258,21 @@ function buildModel(data, t) {
 
   // Group fights into nights (one YouTube stream = one fight night)
   const byVid = {};
-  data.fights.forEach(f => { (byVid[f.video || 'sin-video'] ||= []).push(f); });
-  let nights = Object.entries(byVid).map(([vid, fights]) => {
+  // A fight can name its night (f.night, from the sheet) when the stream link isn't known yet
+  data.fights.forEach(f => { (byVid[f.night ? 'noche-' + f.night : (f.video || 'sin-video')] ||= []).push(f); });
+  let nights = Object.entries(byVid).map(([key, fights]) => {
     fights.sort((x, y) => x.t - y.t);
+    const vid = (fights.find(f => f.video) || {}).video || 'sin-video', night = fights[0].night || null;
     const info = videos[vid] || {};
     const rs = [...new Set(fights.map(f => f.round).filter(Boolean))].sort();
     const avg = fights.reduce((s, f) => s + Math.min(idx[f.a], idx[f.b]), 0) / fights.length;
-    const ord = Math.min(...fights.map(f => f.round || 9)) * 1000 + (dir === 1 ? avg : roster.length - avg);
-    return { vid, fights, title: info.title, date: info.date ? new Date(info.date) : null, rounds: rs, ord };
+    const ord = night ? night : Math.min(...fights.map(f => f.round || 9)) * 1000 + (dir === 1 ? avg : roster.length - avg);
+    return { vid, night, fights, title: info.title, date: info.date ? new Date(info.date) : null, rounds: rs, ord };
   });
   // Chronological order: real stream dates when available, otherwise follow the champion chain
   // (each night opens with whoever won the last fight of the previous night).
-  if (nights.every(n => n.date)) nights.sort((a, b) => a.date - b.date);
+  if (nights.every(n => n.night)) nights.sort((a, b) => a.night - b.night);
+  else if (nights.every(n => n.date)) nights.sort((a, b) => a.date - b.date);
   else nights = chainOrder(nights, idx, dir);
   nights.forEach((n, i) => n.no = i + 1);
 
