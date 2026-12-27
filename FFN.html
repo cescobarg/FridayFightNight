@@ -834,6 +834,10 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
   "upcoming":[],"videos":{}};
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
+const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
+  fighters: ['Graziano','Robinson','Duran','Hearns','LaMotta','Leonard','Hagler','Toney'],   // provisional order after the opening fight
+  rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
+  fights: [{ a: 'Graziano', b: 'Robinson', winner: 'Robinson', video: null, t: 0, round: 1 }], upcoming: [], videos: {} };
 const SNAPSHOT_PS3_IDA = {"sheet":"PS3 Ida",
   "fighters":["Arreola","Chambers","Dawson","Haye","Vladimir","Roy Jones","Vitali","Butterbean","Lewis","Holyfield","Foreman","Morrison","Tyson","Frazier","Ali","Liston","Patterson","Marciano","Louis","Dempsey","Johnson"],
   "rounds":[{"n":1,"label":"Primera Vuelta","color":"#00ff00"},{"n":2,"label":"Segunda Vuelta","color":"#ffff00"},{"n":3,"label":"Tercera Vuelta","color":"#ff6d01"},{"n":4,"label":"Cuarta Vuelta","color":"#4285f4"},{"n":5,"label":"Quinta Vuelta","color":"#ff00ff"},{"n":6,"label":"Sexta Vuelta","color":"#c27ba0"}],
@@ -1587,6 +1591,7 @@ TOURNAMENTS.push({ id: 'ps2-boxeadores', name: 'PS2 Boxeadores', sub: 'Los pelea
 TOURNAMENTS.push({ id: 'ps3-boxeadores', name: 'PS3 Boxeadores', sub: 'Los peleadores', game: 'ps3', type: 'roster', from: 'ps3-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'ps1', type: 'roster', from: 'ps1-ida', closed: true });
 /* Middleweights: Boxing Legends of the Ring (Sega). Roster only for now; torneos se agregan después. */
+TOURNAMENTS.push({ id: 'blr-ida', name: 'SNES Ida', stage: 'Ida', sub: 'Boxing Legends of the Ring · Primera vuelta', game: 'blr', url: null, snapshot: SNAPSHOT_BLR, dir: 1 });
 TOURNAMENTS.push({ id: 'blr-boxeadores', name: 'SNES Boxeadores', sub: 'Los peleadores', game: 'blr', type: 'roster', closed: true,
   fighters: ['Duran', 'Hearns', 'LaMotta', 'Graziano', 'Robinson', 'Leonard', 'Hagler', 'Toney'] });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
