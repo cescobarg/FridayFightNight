@@ -1589,7 +1589,8 @@ const CONSOLES = {
 };
 function renderMenu() {
   const games = [...new Set(TOURNAMENTS.map(t => t.game))].sort((a, b) => (a === 'general') - (b === 'general'));
-  $('#tmenu').innerHTML = `<div class="tmenu-h">Torneos</div>` + games.map(g => {
+  const arrow = '<svg class="tg-arrow" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l4 4-4 4"/></svg>';
+  const group = g => {
     const c = CONSOLES[g] || { label: g.toUpperCase(), game: '' };
     const list = TOURNAMENTS.filter(t => t.game === g);
     const active = M && M.t.game === g;
@@ -1598,11 +1599,23 @@ function renderMenu() {
       <button class="tg-head" type="button">
         ${c.logo ? `<b class="clogo" title="${esc(c.label)}"><img src="${c.logo}" alt="${esc(c.label)}"></b>` : `<b>${esc(c.label)}</b>`}<span>${esc(c.game)}</span>
         ${live ? '<i class="badge live">EN CURSO</i>' : ''}
-        <svg class="tg-arrow" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l4 4-4 4"/></svg>
+        ${arrow}
       </button>
       <div class="tsub">${tournamentItems(list)}</div>
     </div>`;
-  }).join('');
+  };
+  // Heavyweights -> consoles -> tournaments (the general table stays at the top level)
+  const hw = games.filter(g => g !== 'general'), live = TOURNAMENTS.some(t => hw.includes(t.game) && !t.closed);
+  const active = M && hw.includes(M.t.game);
+  const heavy = `<div class="tgroup ${active ? 'on' : ''}">
+      <button class="tg-head" type="button">
+        <b>HW</b><span>Heavyweights</span>
+        ${live ? '<i class="badge live">EN CURSO</i>' : ''}
+        ${arrow}
+      </button>
+      <div class="tsub tsub-hw">${hw.map(group).join('')}</div>
+    </div>`;
+  $('#tmenu').innerHTML = `<div class="tmenu-h">Torneos</div>` + heavy + games.filter(g => g === 'general').map(group).join('');
 }
 const STAGE_ORDER = { Boxeadores: -1, Ida: 0, Vuelta: 1, 'Ida y Vuelta': 1, Final: 2, Copa: 3 };
 const stageOf = t => t.stage || t.name.split(' ').pop();   // "PS3 Ida" -> "Ida"
@@ -1680,7 +1693,7 @@ $('#tmenu').addEventListener('click', e => {
   if (head) {   // touch screens: tap a console to open its Ida/Vuelta list
     e.stopPropagation();
     const g = head.parentElement, was = g.classList.contains('open');
-    document.querySelectorAll('.tgroup.open').forEach(x => x.classList.remove('open'));
+    document.querySelectorAll('.tgroup.open').forEach(x => { if (!x.contains(g)) x.classList.remove('open'); });
     if (!was) g.classList.add('open');
     return;
   }
