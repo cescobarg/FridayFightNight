@@ -471,6 +471,7 @@ tr.dq td:last-child{opacity:1}
 .ph[data-g="sega"]:not([data-cut]) img,.mini[data-g="sega"]:not([data-cut]) img{width:100%;height:100%;object-fit:cover;margin:0}
 body:not([data-game="ps5"]) .hero-img:not(.cut) img{height:340px;width:340px;right:30px;bottom:44px;border:1px solid var(--line);border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.6);-webkit-mask-image:none;mask-image:none;filter:none}
 .ph img{width:180%;height:auto;margin-left:-40%;margin-top:-4%}
+.ph[data-g="blr"] img,.mini[data-g="blr"] img{width:230%;margin-left:-65%;margin-top:-3%}
 .mini{position:relative}
 .mini .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:12px;color:var(--muted)}
 .titem .mini .ini{font-size:15px}
@@ -518,6 +519,7 @@ td.nm{text-align:left}
 .nmw{display:flex;align-items:center;gap:9px;cursor:pointer}
 .nmw .mini{width:28px;height:28px;border-radius:50%;overflow:hidden;background:#222228;flex:0 0 28px}
 .nmw .mini img{width:180%;margin-left:-40%;margin-top:-4%}
+.nmw .mini[data-g="blr"] img,.titem .mini[data-g="blr"] img,.pt-row .mini[data-g="blr"] img,.cm-f .mini[data-g="blr"] img{width:230%;margin-left:-65%;margin-top:-3%}
 .nmw b{font-family:var(--cond);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.02em}
 .nmw:hover b{color:var(--red2)}
 tr.top td:first-child{color:var(--gold)}
@@ -835,7 +837,7 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
-  fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Hearns','Leonard','Toney'],   // provisional order after the opening fight
+  fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Leonard','Hearns','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
   fights: [{ a: 'Graziano', b: 'Robinson', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
     { a: 'Robinson', b: 'LaMotta', winner: 'LaMotta', video: null, t: 0, round: 1, night: 1 },
