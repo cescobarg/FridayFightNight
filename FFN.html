@@ -962,7 +962,7 @@ const SNAPSHOT_SEGA_VUELTA = segaSnap('SEGA Vuelta', [
   ['Marciano','Louis','Marciano','BuQOhRC4-3w',5702,1], ['Marciano','Dempsey','Marciano','V3BcfluYrnQ',3866,1],
 ]);
 
-/* PS1: one complete tournament, Ida and Vuelta together. Copy of the sheet tab "PS1 Vuelta". */
+/* PS1: a single tournament, only the Ida exists (no Vuelta). Copy of the sheet tab "PS1 Vuelta". */
 const SNAPSHOT_PS1 = (() => {
   const F = [
     ['Tua','Butterbean','Butterbean','wIlTlGxwdig',2705,1], ['Tua','Lewis','Lewis','NKk7v3dW_hY',5609,2],
@@ -1025,7 +1025,7 @@ const TOURNAMENTS = [
   { id: 'ps2-ida',    name: 'PS2 Ida',    sub: 'Fight Night Round 3 (PS2) · Primera vuelta', game: 'ps2', url: null, snapshot: SNAPSHOT_PS2_IDA, dir: -1, closed: true,
     champion: 'Ali',
     final: { label: 'Final PS2', vs: 'Holyfield', from: 'campeón de PS2 Vuelta' } },
-  { id: 'ps1-vuelta', name: 'PS1 Ida y Vuelta', stage: 'Ida y Vuelta', sub: 'Knockout Kings · Torneo completo', game: 'ps1', url: null, snapshot: SNAPSHOT_PS1, dir: 1, closed: true, champion: 'Shavers' },
+  { id: 'ps1-ida', name: 'PS1 Ida', stage: 'Ida', sub: 'Knockout Kings · Torneo completo', game: 'ps1', url: null, snapshot: SNAPSHOT_PS1, dir: 1, closed: true, champion: 'Shavers' },
   { id: 'sega-vuelta', name: 'SEGA Vuelta', sub: 'Greatest Heavyweights · Segunda vuelta', game: 'sega', url: null, snapshot: SNAPSHOT_SEGA_VUELTA, dir: 1, closed: true,
     final: { label: 'Final SEGA', vs: 'Patterson', from: 'campeón de SEGA Ida' } },
   { id: 'sega-ida',    name: 'SEGA Ida',    sub: 'Greatest Heavyweights · Primera vuelta',  game: 'sega', url: null, snapshot: SNAPSHOT_SEGA_IDA, dir: -1, closed: true,
@@ -1548,7 +1548,7 @@ const COPA = {
   sega: { champ: 'Marciano', pairs: [['Frazier','Ali'],['Tyson','Dempsey'],['Louis','Holmes'],['Holyfield','Patterson']] },
   ps1:  { champ: 'Shavers', pairs: [['Ali','Butterbean'],['Louis','Liston'],['Norton','Tua'],['Frazier','Lewis'],['Holyfield','Moore'],['Marciano','Grant'],['Holmes','Dempsey'],['Patterson','Bruno']] },
   ps2:  { champ: 'Holyfield', pairs: [['Holyfield',null],['Frazier','Roy Jones'],['Toney','Brock'],['Ali','Patterson']] },
-  ps3:  { champ: 'Johnson',  pairs: [['Vladimir','Dawson'],['Vitali','Dempsey'],['Marciano','Butterbean'],['Louis','Roy Jones'],['Frazier','Holyfield'],['Lewis','Haye'],['Ali','Chambers'],['Tyson','Patterson']] },
+  ps3:  { champ: 'Johnson',  pairs: [['Vladimir','Dawson'],['Vitali','Dempsey'],['Marciano','Butterbean'],['Louis','Roy Jones'],['Frazier','Holyfield'],['Lewis','Haye'],['Ali','Tyson'],['Patterson','Chambers']] },
   // PS5: only a provisional ranking so far (no pairings yet)
   ps5:  { champ: 'Wilder',
           qualified: ['Dempsey','Bowe','Joyce','Bruno','Frazier','Louis','Usyk','Johnson','Vitali','Tarver','Douglas','Patterson','Briggs','Zhang','Morrison','Fury'] },
@@ -1575,7 +1575,7 @@ TOURNAMENTS.push({ id: 'ps5-boxeadores', name: 'PS5 Boxeadores', sub: 'Los pelea
 TOURNAMENTS.push({ id: 'sega-boxeadores', name: 'SEGA Boxeadores', sub: 'Los peleadores', game: 'sega', type: 'roster', from: 'sega-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps2-boxeadores', name: 'PS2 Boxeadores', sub: 'Los peleadores', game: 'ps2', type: 'roster', from: 'ps2-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps3-boxeadores', name: 'PS3 Boxeadores', sub: 'Los peleadores', game: 'ps3', type: 'roster', from: 'ps3-vuelta', closed: true });
-TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'ps1', type: 'roster', from: 'ps1-vuelta', closed: true });
+TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'ps1', type: 'roster', from: 'ps1-ida', closed: true });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
 TOURNAMENTS.push({ id: 'puntos', name: 'Tabla de puntos', sub: 'Todas las consolas', game: 'general', type: 'points', closed: true });
 /* Menu groups: one line per console/game, Ida/Vuelta in a flyout on hover */
