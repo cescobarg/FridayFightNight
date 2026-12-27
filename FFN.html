@@ -1013,7 +1013,7 @@ const SNAPSHOT_PS1 = (() => {
 
 /* Tournaments in the menu. dir: 1 = the chain goes down the roster, -1 = up (PS5 Ida). */
 const TOURNAMENTS = [
-  { id: 'ps5-vuelta', name: 'PS5 Vuelta', sub: 'Undisputed · Segunda vuelta',     game: 'ps5', url: SCRIPT_URL, snapshot: SNAPSHOT, dir: 1 },
+  { id: 'ps5-vuelta', name: 'PS5 Vuelta', sub: 'Undisputed · Segunda vuelta',     game: 'ps5', url: SCRIPT_URL, snapshot: SNAPSHOT, dir: 1, closed: true, champion: 'Wilder' },
   { id: 'ps5-ida',    name: 'PS5 Ida',    sub: 'Undisputed · Primera vuelta',     game: 'ps5', url: null, snapshot: SNAPSHOT_IDA, dir: -1, closed: true },
   { id: 'ps3-vuelta', name: 'PS3 Vuelta', sub: 'Fight Night Champion · Segunda vuelta', game: 'ps3', url: null, snapshot: SNAPSHOT_PS3_VUELTA, dir: 1, closed: true,
     final: { label: 'Final PS3', vs: 'Johnson', from: 'campeón de PS3 Ida' } },
@@ -1537,7 +1537,7 @@ $('#standings').addEventListener('click', e => {
 const models = {};   // last model built per tournament (for the menu cards)
 /* Finals: Ida champion vs Vuelta champion. Winner/score from the sheet's "Podio definitivo". */
 TOURNAMENTS.push(
-  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true },
+  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true, result: { winner: 'Wilder' } },
   { id: 'ps3-final',  name: 'PS3 Final',  sub: 'Final', game: 'ps3',  type: 'final', ida: 'ps3-ida',  vuelta: 'ps3-vuelta', closed: true, result: { winner: 'Johnson', score: '2-0' } },
   { id: 'ps2-final',  name: 'PS2 Final',  sub: 'Final', game: 'ps2',  type: 'final', ida: 'ps2-ida',  vuelta: 'ps2-vuelta', closed: true, result: { winner: 'Holyfield', score: '2-0' } },
   { id: 'sega-final', name: 'SEGA Final', sub: 'Final', game: 'sega', type: 'final', ida: 'sega-ida', vuelta: 'sega-vuelta', closed: true, result: { winner: 'Marciano', score: '2-1' } },
@@ -1550,7 +1550,7 @@ const COPA = {
   ps2:  { champ: 'Holyfield', pairs: [['Holyfield',null],['Frazier','Roy Jones'],['Toney','Brock'],['Ali','Patterson']] },
   ps3:  { champ: 'Johnson',  pairs: [['Vladimir','Dawson'],['Vitali','Dempsey'],['Marciano','Butterbean'],['Louis','Roy Jones'],['Frazier','Holyfield'],['Lewis','Haye'],['Ali','Chambers'],['Tyson','Patterson']] },
   // PS5: only a provisional ranking so far (no pairings yet)
-  ps5:  { champ: 'Wilder', provisional: true,
+  ps5:  { champ: 'Wilder',
           qualified: ['Dempsey','Bowe','Joyce','Bruno','Frazier','Louis','Usyk','Johnson','Vitali','Tarver','Douglas','Patterson','Briggs','Zhang','Morrison','Fury'] },
 };
 const copaQualified = g => { const c = COPA[g]; if (!c) return null;
