@@ -1527,7 +1527,7 @@ function renderSide() {
   $('#upPanel').style.display = M.upcoming.length ? '' : 'none';
 
   const rows = M.roster.map(n => ({ n, ...M.rec[n] })).filter(r => r.w + r.l)
-    .sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+    .sort((a, b) => b.w - a.w || (b.w + b.l) - (a.w + a.l) || a.n.localeCompare(b.n));
   $('#standings').innerHTML = rows.map((r, i) => `
     <tr class="${i < 3 ? 'top' : ''} ${r.n === M.champ ? 'champ' : ''}">
       <td>${i + 1}</td>
@@ -1570,13 +1570,11 @@ TOURNAMENTS.push(
 /* Super Copa (sheet tab "Super Copa"): first-round pairings of the qualified fighters per console,
    plus the Final champion who waits for the bracket winner. Fighters not in the Copa go down to "la B". */
 const COPA = {
-  sega: { champ: 'Marciano', pairs: [['Frazier','Ali'],['Tyson','Dempsey'],['Louis','Holmes'],['Holyfield','Patterson']] },
-  ps1:  { champ: 'Shavers', pairs: [['Ali','Butterbean'],['Louis','Liston'],['Norton','Tua'],['Frazier','Lewis'],['Holyfield','Moore'],['Marciano','Grant'],['Holmes','Dempsey'],['Patterson','Bruno']] },
+  sega: { champ: 'Marciano', pairs: [['Frazier','Ali'],['Louis','Holmes'],['Tyson','Dempsey'],['Holyfield','Patterson']] },
+  ps1:  { champ: 'Shavers', pairs: [['Frazier','Lewis'],['Louis','Liston'],['Norton','Tua'],['Ali','Butterbean'],['Holyfield','Moore'],['Marciano','Grant'],['Holmes','Dempsey'],['Patterson','Bruno']] },
   ps2:  { champ: 'Holyfield', pairs: [['Holyfield',null],['Frazier','Roy Jones'],['Toney','Brock'],['Ali','Patterson']] },
   ps3:  { champ: 'Johnson',  pairs: [['Vladimir','Dawson'],['Vitali','Dempsey'],['Marciano','Butterbean'],['Louis','Roy Jones'],['Frazier','Holyfield'],['Lewis','Haye'],['Ali','Tyson'],['Patterson','Chambers']] },
-  // PS5: only a provisional ranking so far (no pairings yet)
-  ps5:  { champ: 'Wilder',
-          qualified: ['Dempsey','Bowe','Joyce','Bruno','Frazier','Louis','Usyk','Johnson','Vitali','Tarver','Douglas','Patterson','Briggs','Zhang','Morrison','Fury'] },
+  ps5:  { champ: 'Wilder', pairs: [['Frazier','Tarver'],['Bowe','Fury'],['Dempsey','Briggs'],['Joyce','Louis'],['Bruno','Usyk'],['Vitali','Douglas'],['Johnson','Morrison'],['Zhang','Patterson']] },
 };
 const copaQualified = g => { const c = COPA[g]; if (!c) return null;
   return new Set([c.champ, ...(c.qualified || []), ...(c.pairs || []).flat().filter(Boolean)]); };
@@ -1597,7 +1595,7 @@ const PODIUM = {
   ps1:  ['Shavers', 'Ali', 'Louis'],
 };
 TOURNAMENTS.push({ id: 'ps5-boxeadores', name: 'PS5 Boxeadores', sub: 'Los peleadores', game: 'ps5', type: 'roster', from: 'ps5-vuelta', closed: true });
-TOURNAMENTS.push({ id: 'sega-boxeadores', name: 'SNES Boxeadores', sub: 'Los peleadores', game: 'sega', type: 'roster', from: 'sega-vuelta', closed: true });
+TOURNAMENTS.push({ id: 'sega-boxeadores', name: 'SEGA Boxeadores', sub: 'Los peleadores', game: 'sega', type: 'roster', from: 'sega-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps2-boxeadores', name: 'PS2 Boxeadores', sub: 'Los peleadores', game: 'ps2', type: 'roster', from: 'ps2-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps3-boxeadores', name: 'PS3 Boxeadores', sub: 'Los peleadores', game: 'ps3', type: 'roster', from: 'ps3-vuelta', closed: true });
 TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'ps1', type: 'roster', from: 'ps1-ida', closed: true });
@@ -1868,7 +1866,7 @@ function startFinal(t) {
   const rows = names.map(n => {
     const a = (ida && ida.rec[n]) || { w: 0, l: 0 }, b = (vta && vta.rec[n]) || { w: 0, l: 0 };
     return { n, a, b, w: a.w + b.w, l: a.l + b.l };
-  }).filter(x => x.w + x.l).sort((x, y) => y.w - x.w || x.l - y.l || x.n.localeCompare(y.n));
+  }).filter(x => x.w + x.l).sort((x, y) => y.w - x.w || (y.w + y.l) - (x.w + x.l) || x.n.localeCompare(y.n));
   $('.sec-title').textContent = 'Tabla acumulada';
   $('#summary').textContent = `Ida + Vuelta · ${(ida ? ida.played : 0) + (vta ? vta.played : 0)} peleas · ${rows.length} peleadores`;
   $('#events').innerHTML = `<div class="panel acc"><table>
@@ -1971,7 +1969,7 @@ function startCopa(t) {
   const rec = copaRecords(t.game);
   const rows = copaPeople(t.game).map(n => ({ n, ...(rec[n] || { w: 0, l: 0 }),
       st: n === c.champ ? 0 : q.has(n) ? 1 : DISQUALIFIED.includes(n) ? 3 : 2 }))
-    .sort((a, b) => a.st - b.st || b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+    .sort((a, b) => a.st - b.st || b.w - a.w || (b.w + b.l) - (a.w + a.l) || a.n.localeCompare(b.n));
   const tag = st => st === 0 ? '<span class="st-tag champ">Campeón</span>' : st === 1 ? '<span class="st-tag in">Clasificado</span>' : st === 3 ? '<span class="st-tag dq">Doping positivo</span>' : '<span class="st-tag down">Descenso · B</span>';
   $('.sec-title').textContent = 'Clasificados y descenso';
   $('#summary').textContent = `${q.size - 1} clasificados + el campeón · ${rows.filter(r => r.st === 2).length} se van a la B${rows.some(r => r.st === 3) ? ' · ' + rows.filter(r => r.st === 3).length + ' por doping' : ''}${c.provisional ? ' · provisorio, la Vuelta sigue en curso' : ''}`;
@@ -2015,7 +2013,7 @@ function reclassRows() {
   });
   // Positive doping test: every record is annulled and the fighter goes last
   DISQUALIFIED.forEach(n => { if (P[n]) Object.assign(P[n], { w: 0, l: 0, tours: 0, titles: [], by: {}, dq: true }); });
-  return Object.values(P).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.w - a.w || a.l - b.l || b.pts - a.pts || a.n.localeCompare(b.n));
+  return Object.values(P).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.w - a.w || (b.w + b.l) - (a.w + a.l) || b.pts - a.pts || a.n.localeCompare(b.n));
 }
 let rcSort = { k: 'w', dir: -1 };
 function startReclass(t) {
@@ -2057,7 +2055,7 @@ function renderReclassTable(rows) {
     : k === 'n' ? x.n : RC_GAMES.includes(k) ? (x.by[k] ? x.by[k].w : -1) : x[k];
   const sorted = [...rows].sort((a, b) => { if (a.dq !== b.dq) return a.dq ? 1 : -1;   // disqualified always last
     const A = val(a, rcSort.k), B = val(b, rcSort.k);
-    return (typeof A === 'string' ? A.localeCompare(B) : A - B) * rcSort.dir || b.w - a.w; });
+    return (typeof A === 'string' ? A.localeCompare(B) : A - B) * rcSort.dir || b.w - a.w || (b.w + b.l) - (a.w + a.l); });
   const th = (k, label, cls = '') => `<th class="sortable ${cls} ${rcSort.k === k ? 'on' : ''}" data-k="${k}">${label}${rcSort.k === k ? (rcSort.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
   $('#summary').textContent = 'Incluye Ida, Vuelta y las series de las Finales · tocá una columna para ordenar';
   $('#events').innerHTML = `<div class="panel acc rc"><table>
@@ -2087,7 +2085,7 @@ function podiumOf(g) {
   tours.forEach(x => { const m = modelOf(x.id); if (!m) return;
     m.roster.forEach(n => { const r = m.rec[n]; rec[n] = rec[n] || { w: 0, l: 0 }; rec[n].w += r.w; rec[n].l += r.l; }); });
   const ranked = Object.entries(rec).filter(([n]) => !DISQUALIFIED.includes(n))
-    .sort((a, b) => b[1].w - a[1].w || a[1].l - b[1].l).map(([n]) => n);
+    .sort((a, b) => b[1].w - a[1].w || (b[1].w + b[1].l) - (a[1].w + a[1].l)).map(([n]) => n);
   if (fin) {
     if (!fin.result || !fin.result.winner) return { pending: true, places: [] };
     const ida = modelOf(fin.ida), vta = modelOf(fin.vuelta), w = fin.result.winner;
