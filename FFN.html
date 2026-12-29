@@ -367,6 +367,9 @@ body[data-view="final"] .hero{background:radial-gradient(800px 420px at 50% 55%,
 .pt-chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;margin:2px 4px 2px 0;border-radius:2px;border:1px solid var(--line)}
 .pt-chip.oro{border-color:rgba(216,178,90,.6);color:var(--gold)} .pt-chip.plata{color:#c0c0c8} .pt-chip.bronce{color:#c98a4c}
 .panel.pts td.pt-src,.panel.pts th:last-child{text-align:left}
+.panel.pts th:nth-child(3),.panel.pts td:nth-child(3){text-align:center;width:70px}.panel.pts th:nth-child(4),.panel.pts td.pt-part{text-align:center;width:150px}.panel.pts td.pt-src,.panel.pts th:nth-child(5){padding-left:28px}
+@media (max-width:760px){.panel.pts td.pt-part small{display:none}.panel.pts th:nth-child(3),.panel.pts td:nth-child(3){width:34px}.panel.pts th:nth-child(4),.panel.pts td.pt-part{width:62px;letter-spacing:0;font-size:11px}.panel.pts th:nth-child(4){font-size:8px}.panel.pts td.pt-src,.panel.pts th:nth-child(5){padding-left:6px;min-width:120px}.panel.pts .nmw b{font-size:13px}.panel.pts .nmw .mini{display:none}.panel.pts .pt-chip{font-size:10px;padding:1px 5px}.panel.pts th,.panel.pts td{padding-left:6px;padding-right:6px}}
+.panel.pts td.pt-part{white-space:nowrap}.panel.pts td.pt-part b{font-weight:800}.panel.pts td.pt-part small{color:var(--muted,#8a8a93);font-size:11px;margin-left:4px}
 @media (max-width:980px){ .pt-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* ── Super Copa ── */
 .cup{display:flex;gap:18px;margin-top:30px;align-items:stretch;overflow-x:auto;padding-bottom:6px}
@@ -1527,7 +1530,7 @@ function renderSide() {
   $('#upPanel').style.display = M.upcoming.length ? '' : 'none';
 
   const rows = M.roster.map(n => ({ n, ...M.rec[n] })).filter(r => r.w + r.l)
-    .sort((a, b) => b.w - a.w || (b.w + b.l) - (a.w + a.l) || a.n.localeCompare(b.n));
+    .sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
   $('#standings').innerHTML = rows.map((r, i) => `
     <tr class="${i < 3 ? 'top' : ''} ${r.n === M.champ ? 'champ' : ''}">
       <td>${i + 1}</td>
@@ -1562,7 +1565,7 @@ $('#standings').addEventListener('click', e => {
 const models = {};   // last model built per tournament (for the menu cards)
 /* Finals: Ida champion vs Vuelta champion. Winner/score from the sheet's "Podio definitivo". */
 TOURNAMENTS.push(
-  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true, result: { winner: 'Wilder' } },
+  { id: 'ps5-final',  name: 'PS5 Final',  sub: 'Final', game: 'ps5',  type: 'final', ida: 'ps5-ida',  vuelta: 'ps5-vuelta', closed: true, result: { winner: 'Wilder', loser: 'Vitali' } },
   { id: 'ps3-final',  name: 'PS3 Final',  sub: 'Final', game: 'ps3',  type: 'final', ida: 'ps3-ida',  vuelta: 'ps3-vuelta', closed: true, result: { winner: 'Johnson', score: '2-0' } },
   { id: 'ps2-final',  name: 'PS2 Final',  sub: 'Final', game: 'ps2',  type: 'final', ida: 'ps2-ida',  vuelta: 'ps2-vuelta', closed: true, result: { winner: 'Holyfield', score: '2-0' } },
   { id: 'sega-final', name: 'SEGA Final', sub: 'Final', game: 'sega', type: 'final', ida: 'sega-ida', vuelta: 'sega-vuelta', closed: true, result: { winner: 'Marciano', score: '2-1' } },
@@ -1866,7 +1869,7 @@ function startFinal(t) {
   const rows = names.map(n => {
     const a = (ida && ida.rec[n]) || { w: 0, l: 0 }, b = (vta && vta.rec[n]) || { w: 0, l: 0 };
     return { n, a, b, w: a.w + b.w, l: a.l + b.l };
-  }).filter(x => x.w + x.l).sort((x, y) => y.w - x.w || (y.w + y.l) - (x.w + x.l) || x.n.localeCompare(y.n));
+  }).filter(x => x.w + x.l).sort((x, y) => y.w - x.w || x.l - y.l || x.n.localeCompare(y.n));
   $('.sec-title').textContent = 'Tabla acumulada';
   $('#summary').textContent = `Ida + Vuelta · ${(ida ? ida.played : 0) + (vta ? vta.played : 0)} peleas · ${rows.length} peleadores`;
   $('#events').innerHTML = `<div class="panel acc"><table>
@@ -1969,7 +1972,7 @@ function startCopa(t) {
   const rec = copaRecords(t.game);
   const rows = copaPeople(t.game).map(n => ({ n, ...(rec[n] || { w: 0, l: 0 }),
       st: n === c.champ ? 0 : q.has(n) ? 1 : DISQUALIFIED.includes(n) ? 3 : 2 }))
-    .sort((a, b) => a.st - b.st || b.w - a.w || (b.w + b.l) - (a.w + a.l) || a.n.localeCompare(b.n));
+    .sort((a, b) => a.st - b.st || b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
   const tag = st => st === 0 ? '<span class="st-tag champ">Campeón</span>' : st === 1 ? '<span class="st-tag in">Clasificado</span>' : st === 3 ? '<span class="st-tag dq">Doping positivo</span>' : '<span class="st-tag down">Descenso · B</span>';
   $('.sec-title').textContent = 'Clasificados y descenso';
   $('#summary').textContent = `${q.size - 1} clasificados + el campeón · ${rows.filter(r => r.st === 2).length} se van a la B${rows.some(r => r.st === 3) ? ' · ' + rows.filter(r => r.st === 3).length + ' por doping' : ''}${c.provisional ? ' · provisorio, la Vuelta sigue en curso' : ''}`;
@@ -2013,7 +2016,7 @@ function reclassRows() {
   });
   // Positive doping test: every record is annulled and the fighter goes last
   DISQUALIFIED.forEach(n => { if (P[n]) Object.assign(P[n], { w: 0, l: 0, tours: 0, titles: [], by: {}, dq: true }); });
-  return Object.values(P).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.w - a.w || (b.w + b.l) - (a.w + a.l) || b.pts - a.pts || a.n.localeCompare(b.n));
+  return Object.values(P).sort((a, b) => (a.dq ? 1 : 0) - (b.dq ? 1 : 0) || b.w - a.w || a.l - b.l || b.pts - a.pts || a.n.localeCompare(b.n));
 }
 let rcSort = { k: 'w', dir: -1 };
 function startReclass(t) {
@@ -2055,7 +2058,7 @@ function renderReclassTable(rows) {
     : k === 'n' ? x.n : RC_GAMES.includes(k) ? (x.by[k] ? x.by[k].w : -1) : x[k];
   const sorted = [...rows].sort((a, b) => { if (a.dq !== b.dq) return a.dq ? 1 : -1;   // disqualified always last
     const A = val(a, rcSort.k), B = val(b, rcSort.k);
-    return (typeof A === 'string' ? A.localeCompare(B) : A - B) * rcSort.dir || b.w - a.w || (b.w + b.l) - (a.w + a.l); });
+    return (typeof A === 'string' ? A.localeCompare(B) : A - B) * rcSort.dir || b.w - a.w; });
   const th = (k, label, cls = '') => `<th class="sortable ${cls} ${rcSort.k === k ? 'on' : ''}" data-k="${k}">${label}${rcSort.k === k ? (rcSort.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
   $('#summary').textContent = 'Incluye Ida, Vuelta y las series de las Finales · tocá una columna para ordenar';
   $('#events').innerHTML = `<div class="panel acc rc"><table>
@@ -2085,23 +2088,26 @@ function podiumOf(g) {
   tours.forEach(x => { const m = modelOf(x.id); if (!m) return;
     m.roster.forEach(n => { const r = m.rec[n]; rec[n] = rec[n] || { w: 0, l: 0 }; rec[n].w += r.w; rec[n].l += r.l; }); });
   const ranked = Object.entries(rec).filter(([n]) => !DISQUALIFIED.includes(n))
-    .sort((a, b) => b[1].w - a[1].w || (b[1].w + b[1].l) - (a[1].w + a[1].l)).map(([n]) => n);
+    .sort((a, b) => b[1].w - a[1].w || a[1].l - b[1].l).map(([n]) => n);
   if (fin) {
     if (!fin.result || !fin.result.winner) return { pending: true, places: [] };
     const ida = modelOf(fin.ida), vta = modelOf(fin.vuelta), w = fin.result.winner;
-    const loser = [ida && ida.champ, vta && vta.champ].find(n => n && n !== w);
+    const loser = fin.result.loser || [ida && ida.champ, vta && vta.champ].find(n => n && n !== w);
     const third = ranked.find(n => n !== w && n !== loser);
     return { places: [w, loser, third].filter(Boolean), byFinal: true };
   }
   if (tours.length && tours.every(x => x.closed)) return { places: ranked.slice(0, 3) };
   return { pending: true, places: [] };
 }
+const participationMap = () => { const part = {}; reclassRows().forEach(x => { part[x.n] = RC_GAMES.filter(g => x.by[g]).length; }); return part; };
 function pointsRows() {
   const P = {};
   RC_GAMES.forEach(g => podiumOf(g).places.forEach((n, i) => {
     const x = (P[n] = P[n] || { n, pts: 0, items: [] }); x.pts += 3 - i; x.items.push({ g, place: i + 1, pts: 3 - i });
   }));
-  return Object.values(P).sort((a, b) => b.pts - a.pts || b.items.filter(i => i.place === 1).length - a.items.filter(i => i.place === 1).length || a.n.localeCompare(b.n));
+  // tiebreak: points, then participation (consoles he fought in: FEWER = ahead), then titles
+  const part = participationMap();
+  return Object.values(P).sort((a, b) => b.pts - a.pts || (part[a.n] || 0) - (part[b.n] || 0) || b.items.filter(i => i.place === 1).length - a.items.filter(i => i.place === 1).length || a.n.localeCompare(b.n));
 }
 function startPoints(t) {
   CUR_GAME = 'ps5'; document.body.dataset.game = 'ps5'; document.body.dataset.view = 'final';
@@ -2125,15 +2131,16 @@ function startPoints(t) {
     </div>
     <div class="pt-grid">${cards}</div>
   </div>`;
-  const rows = pointsRows();
+  const rows = pointsRows(), PART = participationMap();
   $('.sec-title').textContent = 'Tabla de puntos';
-  $('#summary').textContent = `${rows.length} peleadores con puntos · se suman los podios de cada consola`;
+  $('#summary').textContent = `${rows.length} peleadores con puntos · se suman los podios de cada consola · desempate: menos participación gana`;
   $('#events').innerHTML = `<div class="panel acc pts"><table>
-    <thead><tr><th>#</th><th>Peleador</th><th>Pts</th><th>De dónde salen</th></tr></thead>
+    <thead><tr><th>#</th><th>Peleador</th><th>Pts</th><th>Participación</th><th>De dónde salen</th></tr></thead>
     <tbody>${rows.map((x, i) => `<tr class="${i < 3 ? 'top' : ''}">
       <td>${i + 1}</td>
       <td class="nm"><div class="nmw">${photo(x.n, 'mini', bestGame(x.n))}<b>${esc(x.n)}</b><small>${esc(fullName(x.n))}</small></div></td>
       <td><b class="rc-pts">${x.pts}</b></td>
+      <td class="pt-part"><b>${Math.round(100 * (PART[x.n] || 0) / RC_GAMES.length)}%</b> <small>${PART[x.n] || 0}/${RC_GAMES.length} consolas</small></td>
       <td class="pt-src">${x.items.map(it => `<span class="pt-chip ${medal[it.place - 1]}">${esc(CONSOLES_LABEL[it.g])} · ${it.place}° · ${it.pts} pt${it.pts > 1 ? 's' : ''}</span>`).join('')}</td>
     </tr>`).join('')}</tbody></table></div>`;
   $('#tname').textContent = 'TODAS LAS CONSOLAS · TABLA DE PUNTOS';
