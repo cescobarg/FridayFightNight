@@ -839,6 +839,11 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
   "upcoming":[],"videos":{}};
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
+const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
+  fighters: ['Robinson','LaMotta','Carter','Duran','Leonard','Hagler','Hearns','De La Hoya','Chavez','Whitaker','Mosley','Vargas','Camacho','Forrest','Quartey','Reid','Carr','McKart'],
+  rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }], fights: [
+    { a: 'Robinson', b: 'LaMotta', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
+    { a: 'Robinson', b: 'Carter', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 }], upcoming: [], videos: {} };
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
   fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Leonard','Hearns','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
@@ -1109,6 +1114,19 @@ const FIGHTERS = {
   'Robinson':   ['Sugar Ray Robinson',      null],
   'Leonard':    ['Sugar Ray Leonard',       null],
   'Hagler':     ['Marvin Hagler',           null],
+  // Middleweights (Knockout Kings 2001, PS1)
+  'Carr':       ['Oba Carr',                null],
+  'Carter':     ['Rubin Carter',            null],
+  'Chavez':     ['Julio César Chávez',      null],
+  'Camacho':    ['Héctor Camacho',          null],
+  'De La Hoya': ['Oscar De La Hoya',        null],
+  'Forrest':    ['Vernon Forrest',          null],
+  'McKart':     ['Bronco McKart',           null],
+  'Mosley':     ['Shane Mosley',            null],
+  'Quartey':    ['Ike Quartey',             null],
+  'Reid':       ['David Reid',              null],
+  'Vargas':     ['Fernando Vargas',         null],
+  'Whitaker':   ['Pernell Whitaker',        null],
 };
 
 /* Ring nicknames, shown big on the champion banner (full name goes underneath).
@@ -1136,9 +1154,10 @@ const AVATARS = {
   ps2: n => ['Ali','Holyfield','Toney','Brock','Frazier','Patterson'].includes(n) ? 'img/ps2/' + encodeURIComponent(n) + '.webp' : 'img/ps2/' + encodeURIComponent(n) + '.png',
   sega: n => n === 'Patterson' ? 'img/sega/Patterson.webp' : n === 'Marciano' ? 'img/sega/Marciano.webp' : 'img/sega/' + encodeURIComponent(n) + '.png',
   ps1: n => 'img/ps1/' + encodeURIComponent(n) + '.webp',
+  kk1: n => 'img/kk1/' + encodeURIComponent(n) + '.webp',
   blr: n => 'img/blr/' + encodeURIComponent(n) + '.webp',   // put img/blr/Duran.png, Hearns.png, LaMotta.png... (.jpg also works). Missing = initials
 };
-const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT NIGHT ROUND 3 (PS2)', sega: 'GREATEST HEAVYWEIGHTS (MEGA DRIVE)', ps1: 'KNOCKOUT KINGS', blr: 'BOXING LEGENDS OF THE RING' };
+const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT NIGHT ROUND 3 (PS2)', sega: 'GREATEST HEAVYWEIGHTS (MEGA DRIVE)', ps1: 'KNOCKOUT KINGS', blr: 'BOXING LEGENDS OF THE RING', kk1: 'KNOCKOUT KINGS 2001 (MEDIANOS)' };
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
@@ -1606,6 +1625,9 @@ TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los pelea
 TOURNAMENTS.push({ id: 'blr-ida', name: 'SNES Ida', stage: 'Ida', sub: 'Boxing Legends of the Ring · Primera vuelta', game: 'blr', url: SCRIPT_URL + '?sheet=' + encodeURIComponent('SNES Ida'), sheet: 'SNES Ida', snapshot: SNAPSHOT_BLR, dir: 1, closed: true, champion: 'LaMotta' });
 TOURNAMENTS.push({ id: 'blr-boxeadores', name: 'SNES Boxeadores', sub: 'Los peleadores', game: 'blr', type: 'roster', closed: true,
   fighters: ['Duran', 'Hearns', 'LaMotta', 'Graziano', 'Robinson', 'Leonard', 'Hagler', 'Toney'] });
+TOURNAMENTS.push({ id: 'kk1-ida', name: 'PS1 Ida', stage: 'Ida', sub: 'Knockout Kings 2001 · Primera vuelta', game: 'kk1', url: SCRIPT_URL + '?sheet=' + encodeURIComponent('PS1 Ida'), sheet: 'PS1 Ida', snapshot: SNAPSHOT_KK1, dir: 1, closed: false });
+TOURNAMENTS.push({ id: 'kk1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'kk1', type: 'roster', closed: true,
+  fighters: ['McKart', 'Carr', 'Reid', 'Quartey', 'Forrest', 'Camacho', 'Vargas', 'Carter', 'Mosley', 'LaMotta', 'Whitaker', 'Chavez', 'De La Hoya', 'Hearns', 'Duran', 'Hagler', 'Leonard', 'Robinson'] });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
 TOURNAMENTS.push({ id: 'puntos', name: 'Tabla de puntos', sub: 'Todas las consolas', game: 'general', type: 'points', closed: true });
 /* Menu groups: one line per console/game, Ida/Vuelta in a flyout on hover */
@@ -1616,10 +1638,11 @@ const CONSOLES = {
   ps1:  { label: 'PS1',  game: 'Knockout Kings' },
   sega: { label: 'SEGA', game: 'Greatest Heavyweights' },
   blr:  { label: 'SNES', game: 'Boxing Legends of the Ring' },
+  kk1:  { label: 'PS1',  game: 'Knockout Kings 2001' },
   general: { label: 'FNF', game: 'Reclasificación' },
 };
 /* Divisions in the menu: Division -> console/game -> tournaments. Games without tournaments yet show "Próximamente". */
-const MW_GAMES = ['blr'];
+const MW_GAMES = ['blr', 'kk1'];
 function renderMenu() {
   const games = [...new Set(TOURNAMENTS.map(t => t.game))].sort((a, b) => (a === 'general') - (b === 'general'));
   const arrow = '<svg class="tg-arrow" viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l4 4-4 4"/></svg>';
@@ -2149,12 +2172,13 @@ function startPoints(t) {
 }
 
 /* Country each fighter represents (ISO code for flagcdn.com) */
-const COUNTRY_NAMES = { pa: 'Panamá', us: 'Estados Unidos', gb: 'Reino Unido', ua: 'Ucrania', mx: 'México', cn: 'China', fi: 'Finlandia', se: 'Suecia', nz: 'Nueva Zelanda', ca: 'Canadá', bg: 'Bulgaria', jm: 'Jamaica', za: 'Sudáfrica', uy: 'Uruguay' };
+const COUNTRY_NAMES = { pr: 'Puerto Rico', gh: 'Ghana', pa: 'Panamá', us: 'Estados Unidos', gb: 'Reino Unido', ua: 'Ucrania', mx: 'México', cn: 'China', fi: 'Finlandia', se: 'Suecia', nz: 'Nueva Zelanda', ca: 'Canadá', bg: 'Bulgaria', jm: 'Jamaica', za: 'Sudáfrica', uy: 'Uruguay' };
 const COUNTRY = {
   Malone: 'gb', Hall: 'gb', Adeleye: 'gb', Wallin: 'se', Joyce: 'gb', Usyk: 'ua', Ruiz: 'mx', Helenius: 'fi', Martin: 'us', Fury: 'gb',
   Zhang: 'cn', Wilder: 'us', Vladimir: 'ua', Tarver: 'us', 'Roy Jones': 'us', Vitali: 'ua', Butterbean: 'us', Briggs: 'us', Bowe: 'us',
   Morrison: 'us', Douglas: 'us', Bruno: 'gb', Holmes: 'us', Frazier: 'us', Ali: 'us', Patterson: 'uy', Marciano: 'us', Louis: 'us',
   Dempsey: 'us', Johnson: 'us', Lewis: 'gb', Holyfield: 'us', Tyson: 'us', Foreman: 'us', Liston: 'us', Toney: 'us', Brock: 'us',
+  Carr: 'us', Carter: 'us', Chavez: 'mx', Camacho: 'pr', 'De La Hoya': 'us', Forrest: 'us', McKart: 'us', Mosley: 'us', Quartey: 'gh', Reid: 'us', Vargas: 'us', Whitaker: 'us',
   Duran: 'pa', Hearns: 'us', LaMotta: 'us', Graziano: 'us', Robinson: 'us', Leonard: 'us', Hagler: 'us',
   Shavers: 'us', Moore: 'us', Tua: 'nz', Haye: 'gb', Chambers: 'us', Arreola: 'us', Dawson: 'us',
   Grant: 'us', Norton: 'us', Johansson: 'se',
@@ -2224,7 +2248,7 @@ function startRoster(t) {
 
 let loadToken = 0;
 function openTournament(id) {
-  const t = TOURNAMENTS.find(x => x.id === id) || TOURNAMENTS[0];
+  const t = TOURNAMENTS.find(x => x.id === id) || TOURNAMENTS.find(x => !x.closed) || TOURNAMENTS[0];   // no/unknown link: open the tournament in progress
   const token = ++loadToken;
   clearInterval(HERO_TIMER); $('#hero').ontouchstart = $('#hero').ontouchend = null;   // carousel of the previous view
   $('#hero').classList.remove('hero-johnson');
