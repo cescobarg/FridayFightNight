@@ -486,6 +486,8 @@ body:not([data-game="ps5"]) .hero-img:not(.cut) img{height:340px;width:340px;rig
 .fighter.lose .fname{color:var(--muted)}
 .fsub{font-size:12px;color:var(--dim);margin-top:2px}
 .wtag{display:inline-block;font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.12em;background:var(--red);color:#fff;padding:2px 6px;margin-top:5px;border-radius:1px}
+.dtag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold);border:1px solid var(--gold);padding:1px 6px;margin-top:5px;border-radius:1px}
+.fighter.draw .ph{border-color:var(--gold)}
 .ltag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--dim);border:1px solid var(--line);padding:1px 6px;margin-top:5px;border-radius:1px}
 .mid{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .mid .vs{font-family:var(--cond);font-weight:700;font-size:15px;color:var(--dim);letter-spacing:.1em}
@@ -794,8 +796,8 @@ body[data-view="final"] .search{display:none}
       <div class="panel" id="progressPanel"></div>
       <div class="panel" id="upPanel"></div>
       <div class="panel">
-        <div class="panel-head"><h3>Clasificación</h3><span>G · P · %</span></div>
-        <table><thead><tr><th>#</th><th>Peleador</th><th>G</th><th>P</th><th>%</th></tr></thead><tbody id="standings"></tbody></table>
+        <div class="panel-head"><h3>Clasificación</h3><span>G · P · E · %</span></div>
+        <table><thead><tr><th>#</th><th>Peleador</th><th>G</th><th>P</th><th>E</th><th>%</th></tr></thead><tbody id="standings"></tbody></table>
       </div>
     </aside>
   </div>
@@ -840,7 +842,7 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
 const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
-  fighters: ['Robinson','LaMotta','Carter','Duran','Hagler','Leonard','Chavez','Camacho','Whitaker','Quartey','McKart','Mosley','De La Hoya','Vargas','Forrest','Reid','Carr'],
+  fighters: ['Robinson','LaMotta','Carter','Duran','Hagler','Leonard','Chavez','Camacho','Whitaker','Quartey','McKart','Mosley','Forrest','De La Hoya','Vargas','Reid','Carr'],
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }], fights: [
     { a: 'Robinson', b: 'LaMotta', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
     { a: 'Robinson', b: 'Carter', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 },
@@ -851,7 +853,8 @@ const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
     { a: 'Robinson', b: 'Camacho', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
     { a: 'Robinson', b: 'Whitaker', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 },
     { a: 'Robinson', b: 'Quartey', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 },
-    { a: 'Robinson', b: 'McKart', winner: 'Robinson', video: null, t: 0, round: 1, night: 5 }], upcoming: [], videos: {} };
+    { a: 'Robinson', b: 'McKart', winner: 'Robinson', video: null, t: 0, round: 1, night: 5 },
+    { a: 'Robinson', b: 'Mosley', winner: 'Empate', video: null, t: 0, round: 1, night: 5 }], upcoming: [], videos: {} };
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
   fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Leonard','Hearns','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
@@ -1204,11 +1207,13 @@ function photo(n, cls = 'ph', game = CUR_GAME) {
 /* ═══ Data model ══════════════════════════════════════════════════════ */
 /* Fighters out of the tournament (never scheduled again) */
 const DISQUALIFIED = ['Malone'];
+/* A fight that ends level is stored with this winner: nobody wins or loses, the champion keeps the belt */
+const DRAW = 'Empate';
 
 /* Next fights by the tournament rule: the champion faces the next fighter down the
    roster (wrapping to the top) that they haven't fought yet. Returns the confirmed
    fight plus the possible ones two fights ahead, like the sheet's "Próximas Peleas". */
-function nextFights(roster, fights, timeline, dir = 1) {
+function nextFights(roster, fights, timeline, dir = 1, champ = null) {
   const N = roster.length, idx = Object.fromEntries(roster.map((n, i) => [n, i]));
   const key = (a, b) => [a, b].sort().join('|');
   const fought = new Set(fights.map(f => key(f.a, f.b)));
@@ -1240,6 +1245,11 @@ function nextFights(roster, fights, timeline, dir = 1) {
   }
   const last = timeline[timeline.length - 1], prev = timeline[timeline.length - 2];
   // the one coming along the roster (in the first fight, whoever is further ahead)
+  if (last.winner === DRAW && champ) {   // draw: the champion keeps the belt and moves on to the next challenger
+    const ch = last.a === champ ? last.b : last.a;
+    branch(champ, idx[ch], 0, [], 'Confirmada');
+    return uniq(out);
+  }
   const challenger = prev ? (last.a === prev.winner ? last.b : last.a) : ((idx[last.a] - idx[last.b]) * dir > 0 ? last.a : last.b);
   branch(last.winner, idx[challenger], 0, [], 'Confirmada');
   return uniq(out);
@@ -1257,19 +1267,22 @@ function orderWithin(fights, champ, idx, dir = 1) {
     if (!c.length) { out.push(...left.sort((x, y) => x.t - y.t)); break; }
     const dist = f => { const ch = f.a === cur ? f.b : f.a; return f.t * 1000 + ((((idx[ch] - idx[cur]) * dir) % N) + N) % N; };
     const f = c.reduce((b, x) => dist(x) < dist(b) ? x : b);
-    out.push(f); left.splice(left.indexOf(f), 1); cur = f.winner;
+    out.push(f); left.splice(left.indexOf(f), 1); if (f.winner !== DRAW) cur = f.winner;
   }
   return out;
 }
 
 function chainOrder(nights, idx, dir = 1) {
   const left = [...nights], out = [], N = Object.keys(idx).length;
+  let keep = null;
   const byOrd = () => left.reduce((b, n) => n.ord < b.ord ? n : b);
   let cur = byOrd();
   while (cur) {
     out.push(cur); left.splice(left.indexOf(cur), 1);
     if (!left.length) break;
-    const lastF = cur.fights[cur.fights.length - 1], champ = lastF.winner;
+    const lastF = cur.fights[cur.fights.length - 1];
+    if (lastF.winner !== DRAW) keep = lastF.winner;
+    const champ = keep || lastF.a;
     // Where the chain is in the roster: the challenger of the last fight (the one coming down the list)
     const flat = out.flatMap(n => n.fights), prevW = flat.length > 1 ? flat[flat.length - 2].winner : null;
     const ptr = idx[lastF.a === prevW ? lastF.b : lastF.a] ?? 0;
@@ -1312,21 +1325,22 @@ function buildModel(data, t) {
   nights.forEach((n, i) => n.no = i + 1);
 
   // Records & current champion (winner of the latest fight)
-  const rec = Object.fromEntries(roster.map(n => [n, { w: 0, l: 0 }]));
+  const rec = Object.fromEntries(roster.map(n => [n, { w: 0, l: 0, d: 0 }]));
   const timeline = nights.flatMap(n => n.fights);
   timeline.forEach(f => {
+    if (f.winner === DRAW) { [f.a, f.b].forEach(n => { if (rec[n]) rec[n].d++; }); return; }
     const loser = f.winner === f.a ? f.b : f.a;
     if (rec[f.winner]) rec[f.winner].w++;
     if (rec[loser]) rec[loser].l++;
   });
   // Champion: winner of the latest fight, unless the tournament names one (e.g. decided in a final)
-  const champ = t.champion || (timeline.length ? timeline[timeline.length - 1].winner : null);
+  const champ = t.champion || ([...timeline].reverse().find(f => f.winner !== DRAW) || {}).winner || null;
   const last = t.champion ? [...timeline].reverse().find(f => f.a === champ || f.b === champ) : timeline[timeline.length - 1];
   let streak = 0;
   for (let i = timeline.length - 1; i >= 0 && timeline[i].winner === champ; i--) streak++;
 
   const total = roster.length * (roster.length - 1) / 2;
-  const upcoming = t.closed ? [] : nextFights(roster, data.fights, timeline, dir);
+  const upcoming = t.closed ? [] : nextFights(roster, data.fights, timeline, dir, champ);
   return { t, roster, rounds, nights: nights.reverse(), rec, champ, streak, last, total, played: data.fights.length, hasDates, upcoming, updated: data.updated };
 }
 
@@ -1363,9 +1377,9 @@ function renderHero() {
         ${M.t.champBy ? `<div class="champ-note"><b>${esc(M.t.champBy)}</b></div>` : ''}
         ${M.t.final ? `<div class="champ-note"><b>Clasificado a la ${esc(M.t.final.label)}</b> · vs ${esc(M.t.final.vs)} (${esc(M.t.final.from)})</div>` : ''}
         <div class="hero-stats">
-          <div><b>${r.w}-${r.l}</b><span>Récord</span></div>
+          <div><b>${r.w}-${r.l}${r.d ? '-' + r.d : ''}</b><span>Récord${r.d ? ' · G-P-E' : ''}</span></div>
           ${M.t.champion ? '' : `<div><b>${M.streak}</b><span>Racha</span></div>`}
-          <div><b>${Math.round(r.w / Math.max(1, r.w + r.l) * 100)}%</b><span>Victorias</span></div>
+          <div><b>${Math.round(r.w / Math.max(1, r.w + r.l + (r.d || 0)) * 100)}%</b><span>Victorias</span></div>
         </div>
         <div class="hero-actions">
           ${last.video ? `<a class="btn btn-red" target="_blank" rel="noopener" href="${ytUrl(last.video, last.t)}">${PLAY} Última pelea vs ${esc(opp)}</a>` : `<span class="btn btn-ghost" style="cursor:default">Última pelea vs ${esc(opp)} · video pendiente</span>`}
@@ -1503,13 +1517,13 @@ function renderChips() {
 }
 
 function fighterSide(n, f, side) {
-  const won = f.winner === n;
-  return `<div class="fighter ${side} ${won ? 'win' : 'lose'}">
+  const draw = f.winner === DRAW, won = f.winner === n;
+  return `<div class="fighter ${side} ${draw ? 'draw' : won ? 'win' : 'lose'}">
     ${photo(n)}
     <div style="min-width:0">
       <div class="fname" title="${esc(fullName(n))}">${esc(n)}</div>
       <div class="fsub">${esc(fullName(n))}</div>
-      ${won ? '<span class="wtag">GANADOR</span>' : '<span class="ltag">PERDEDOR</span>'}
+      ${draw ? '<span class="dtag">EMPATE</span>' : won ? '<span class="wtag">GANADOR</span>' : '<span class="ltag">PERDEDOR</span>'}
     </div></div>`;
 }
 
@@ -1568,13 +1582,13 @@ function renderSide() {
     <div class="upnext">${M.upcoming.map(u => `<div class="up"><span>${esc(u.a)}<i>vs</i>${esc(u.b)}</span><span class="st ${/confirm/i.test(u.status) ? 'ok' : ''}">${esc((u.status || '').toUpperCase())}</span></div>`).join('')}</div>` : '';
   $('#upPanel').style.display = M.upcoming.length ? '' : 'none';
 
-  const rows = M.roster.map(n => ({ n, ...M.rec[n] })).filter(r => r.w + r.l)
-    .sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+  const rows = M.roster.map(n => ({ n, ...M.rec[n] })).filter(r => r.w + r.l + (r.d || 0))
+    .sort((a, b) => b.w - a.w || a.l - b.l || (b.d || 0) - (a.d || 0) || a.n.localeCompare(b.n));
   $('#standings').innerHTML = rows.map((r, i) => `
     <tr class="${i < 3 ? 'top' : ''} ${r.n === M.champ ? 'champ' : ''}">
       <td>${i + 1}</td>
       <td class="nm"><div class="nmw" data-f="${esc(r.n)}">${photo(r.n, 'mini')}<b>${esc(r.n)}</b>${DISQUALIFIED.includes(r.n) ? '<span class="dq-tag" title="Doping positivo">Doping</span>' : ''}</div></td>
-      <td>${r.w}</td><td>${r.l}</td><td class="pct">${Math.round(r.w / (r.w + r.l) * 100)}</td>
+      <td>${r.w}</td><td>${r.l}</td><td>${r.d || 0}</td><td class="pct">${Math.round(r.w / (r.w + r.l + (r.d || 0)) * 100)}</td>
     </tr>`).join('');
 }
 
