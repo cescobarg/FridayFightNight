@@ -840,7 +840,7 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
 const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
-  fighters: ['Robinson','LaMotta','Carter','Duran','Hagler','Leonard','Chavez','Camacho','Whitaker','Quartey','McKart','Hearns','De La Hoya','Mosley','Vargas','Forrest','Reid','Carr'],
+  fighters: ['Robinson','LaMotta','Carter','Duran','Hagler','Leonard','Chavez','Camacho','Whitaker','Quartey','McKart','Mosley','Hearns','De La Hoya','Vargas','Forrest','Reid','Carr'],
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }], fights: [
     { a: 'Robinson', b: 'LaMotta', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
     { a: 'Robinson', b: 'Carter', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 },
@@ -850,7 +850,8 @@ const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
     { a: 'Robinson', b: 'Chavez', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
     { a: 'Robinson', b: 'Camacho', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
     { a: 'Robinson', b: 'Whitaker', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 },
-    { a: 'Robinson', b: 'Quartey', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 }], upcoming: [], videos: {} };
+    { a: 'Robinson', b: 'Quartey', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 },
+    { a: 'Robinson', b: 'McKart', winner: 'Robinson', video: null, t: 0, round: 1, night: 5 }], upcoming: [], videos: {} };
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
   fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Leonard','Hearns','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
@@ -1168,7 +1169,7 @@ const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
-const CUTOUTS = { kk1: ['Robinson','McKart'], blr: ['Duran','Hearns','LaMotta','Graziano','Robinson','Leonard','Hagler','Toney'], ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones', 'Haye', 'Dawson', 'Chambers'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
+const CUTOUTS = { kk1: ['Robinson','McKart','Mosley'], blr: ['Duran','Hearns','LaMotta','Graziano','Robinson','Leonard','Hagler','Toney'], ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones', 'Haye', 'Dawson', 'Chambers'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
 const isCutout = (n, game) => game === 'ps5' || (CUTOUTS[game] || []).includes(n);
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════ */
@@ -1431,8 +1432,20 @@ function fotyWinner(x) {
   }
   return null;
 }
+/* Resultado final cerrado (47 votos, 31/12/2026). Manda sobre el Sheet: la votación ya no se reabre sola. */
+const FOTY_FINAL = {
+  title: 'FOTY 2026', open: false,
+  tally: { '1': 5, '2': 5, '3': 8, '4': 22, '5': 7 },
+  nominees: [
+    { id: '1', a: 'Vitali', b: 'Dempsey', game: 'ps5', video: 'https://youtu.be/ZJV7TM1_F9s?t=2084', note: 'Sexta Vuelta' },
+    { id: '2', a: 'Fury', b: 'Johnson', game: 'ps5', video: 'https://youtu.be/wtoJgDnA8NM?t=1108', note: 'Sexta Vuelta' },
+    { id: '3', a: 'Bowe', b: 'Patterson', game: 'ps5', video: 'https://youtu.be/mEGGfi8qQPk?t=8037', note: 'Tercera Vuelta' },
+    { id: '4', a: 'Usyk', b: 'Johnson', game: 'ps5', video: 'https://youtu.be/Cqc0C8C_TV0?t=4902', note: 'Tercera Vuelta' },
+    { id: '5', a: 'Usyk', b: 'Fury', game: 'ps5', video: 'https://youtu.be/pgv-IRwxJ8g?t=7757', note: 'Primera Vuelta' }
+  ]
+};
 function fotyHtml() {
-  const d = FOTY_DATA;
+  const d = Object.assign({}, FOTY_DATA || {}, FOTY_FINAL);
   const head = (sub, on) => `<div class="foty-head">
     <div class="eyebrow">Friday Night Fight Awards</div>
     <h2 class="foty-title">${esc(d && d.title || 'FOTY')}</h2>
