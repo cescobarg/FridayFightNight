@@ -840,10 +840,17 @@ const SNAPSHOT_IDA = {"sheet":"PS5 Ida",
 
 /* PS3 Ida (Fight Night Champion). Copy of the sheet tab "PS3 Ida". */
 const SNAPSHOT_KK1 = { sheet: 'PS1 Ida', updated: '2026-12-30T00:00:00Z',
-  fighters: ['Robinson','LaMotta','Carter','Duran','Leonard','Hagler','Hearns','De La Hoya','Chavez','Whitaker','Mosley','Vargas','Camacho','Forrest','Quartey','Reid','Carr','McKart'],
+  fighters: ['Robinson','LaMotta','Carter','Duran','Hagler','Leonard','Chavez','Camacho','Whitaker','Quartey','McKart','Hearns','De La Hoya','Mosley','Vargas','Forrest','Reid','Carr'],
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }], fights: [
     { a: 'Robinson', b: 'LaMotta', winner: 'Robinson', video: null, t: 0, round: 1, night: 1 },
-    { a: 'Robinson', b: 'Carter', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 }], upcoming: [], videos: {} };
+    { a: 'Robinson', b: 'Carter', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 },
+    { a: 'Robinson', b: 'Duran', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 },
+    { a: 'Robinson', b: 'Hagler', winner: 'Robinson', video: null, t: 0, round: 1, night: 2 },
+    { a: 'Robinson', b: 'Leonard', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
+    { a: 'Robinson', b: 'Chavez', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
+    { a: 'Robinson', b: 'Camacho', winner: 'Robinson', video: null, t: 0, round: 1, night: 3 },
+    { a: 'Robinson', b: 'Whitaker', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 },
+    { a: 'Robinson', b: 'Quartey', winner: 'Robinson', video: null, t: 0, round: 1, night: 4 }], upcoming: [], videos: {} };
 const SNAPSHOT_BLR = { sheet: 'SNES Ida', updated: '2026-12-27T00:00:00Z',
   fighters: ['Graziano','Robinson','LaMotta','Duran','Hagler','Leonard','Hearns','Toney'],   // provisional order after the opening fight
   rounds: [{ n: 1, label: 'Primera Vuelta', color: '#00ff00' }],
@@ -1161,7 +1168,7 @@ const GAME_LABEL = { ps5: 'UNDISPUTED', ps3: 'FIGHT NIGHT CHAMPION', ps2: 'FIGHT
 let CUR_GAME = 'ps5';
 /* PS3 avatars already cut out on a transparent background (shown like the PS5 renders).
    The rest are square store portraits and are shown framed. */
-const CUTOUTS = { blr: ['Duran','Hearns','LaMotta','Graziano','Robinson','Leonard','Hagler','Toney'], ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones', 'Haye', 'Dawson', 'Chambers'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
+const CUTOUTS = { kk1: ['Robinson','McKart'], blr: ['Duran','Hearns','LaMotta','Graziano','Robinson','Leonard','Hagler','Toney'], ps3: ['Johnson', 'Vladimir', 'Vitali', 'Tyson', 'Ali', 'Butterbean', 'Lewis', 'Frazier', 'Patterson', 'Dempsey', 'Louis', 'Marciano', 'Liston', 'Morrison', 'Foreman', 'Holyfield', 'Roy Jones', 'Haye', 'Dawson', 'Chambers'], ps2: ['Ali', 'Holyfield', 'Toney', 'Brock', 'Frazier', 'Patterson', 'Roy Jones'], sega: ['Patterson', 'Marciano', 'Ali', 'Tyson', 'Frazier', 'Holyfield', 'Holmes', 'Louis', 'Dempsey'], ps1: ['Shavers', 'Ali', 'Louis', 'Norton', 'Lewis', 'Holyfield', 'Dempsey', 'Marciano', 'Moore', 'Butterbean', 'Liston', 'Bruno', 'Grant', 'Holmes', 'Tua', 'Patterson', 'Frazier', 'Johansson'] };
 const isCutout = (n, game) => game === 'ps5' || (CUTOUTS[game] || []).includes(n);
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════ */
@@ -1349,7 +1356,7 @@ function renderHero() {
   $('#hero').innerHTML = `
     <div class="wrap">
       <div class="hero-copy">
-        <div class="eyebrow">${M.t.closed ? 'Campeón' : 'Campeón actual'} · ${esc(M.t.name)}</div>
+        <div class="eyebrow">${M.t.closed || M.t.champion ? 'Campeón' : 'Campeón actual'} · ${esc(M.t.name)}</div>
         <h1 class="${fullName(c).length > 12 ? 'long' : ''}">${esc(fullName(c))}</h1>
         ${NICKNAMES[c] ? `<div class="fullname">“${esc(NICKNAMES[c])}”</div>` : ''}
         ${M.t.champBy ? `<div class="champ-note"><b>${esc(M.t.champBy)}</b></div>` : ''}
@@ -1625,7 +1632,8 @@ TOURNAMENTS.push({ id: 'ps1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los pelea
 TOURNAMENTS.push({ id: 'blr-ida', name: 'SNES Ida', stage: 'Ida', sub: 'Boxing Legends of the Ring · Primera vuelta', game: 'blr', url: SCRIPT_URL + '?sheet=' + encodeURIComponent('SNES Ida'), sheet: 'SNES Ida', snapshot: SNAPSHOT_BLR, dir: 1, closed: true, champion: 'LaMotta' });
 TOURNAMENTS.push({ id: 'blr-boxeadores', name: 'SNES Boxeadores', sub: 'Los peleadores', game: 'blr', type: 'roster', closed: true,
   fighters: ['Duran', 'Hearns', 'LaMotta', 'Graziano', 'Robinson', 'Leonard', 'Hagler', 'Toney'] });
-TOURNAMENTS.push({ id: 'kk1-ida', name: 'PS1 Ida', stage: 'Ida', sub: 'Knockout Kings 2001 · Primera vuelta', game: 'kk1', url: SCRIPT_URL + '?sheet=' + encodeURIComponent('PS1 Ida'), sheet: 'PS1 Ida', snapshot: SNAPSHOT_KK1, dir: 1, closed: false });
+TOURNAMENTS.push({ id: 'kk1-ida', name: 'PS1 Ida', stage: 'Ida', sub: 'Knockout Kings 2001 · Primera vuelta', game: 'kk1', url: SCRIPT_URL + '?sheet=' + encodeURIComponent('PS1 Ida'), sheet: 'PS1 Ida', snapshot: SNAPSHOT_KK1, dir: 1, closed: false,
+  champion: 'Robinson', champBy: 'Campeón por llegar a 9 victorias · las peleas siguen' });
 TOURNAMENTS.push({ id: 'kk1-boxeadores', name: 'PS1 Boxeadores', sub: 'Los peleadores', game: 'kk1', type: 'roster', closed: true,
   fighters: ['McKart', 'Carr', 'Reid', 'Quartey', 'Forrest', 'Camacho', 'Vargas', 'Carter', 'Mosley', 'LaMotta', 'Whitaker', 'Chavez', 'De La Hoya', 'Hearns', 'Duran', 'Hagler', 'Leonard', 'Robinson'] });
 TOURNAMENTS.push({ id: 'reclasificacion', name: 'Reclasificación', sub: 'Todas las consolas', game: 'general', type: 'reclass', closed: true });
@@ -2282,7 +2290,6 @@ function openTournament(id) {
     if (!cached && t.snapshot) start(t.snapshot, t, false); else render.footer();
   });
 }
-
 openTournament(location.hash.slice(1));
 </script>
 </body>
